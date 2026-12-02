@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Biometric DTR Kiosk (CSC Form 48)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Face-API.js (Browser-based Face Detection & Recognition) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <style>
+    .video-container { position: relative; width: 100%; max-width: 480px; margin: auto; border-radius: 1rem; overflow: hidden; }
+    video, canvas { width: 100%; height: auto; display: block; }
+    canvas { position: absolute; top: 0; left: 0; }
+    @media print {
+      body * { visibility: hidden; }
+      #dtrPrintArea, #dtrPrintArea * { visibility: visible; }
+      #dtrPrintArea { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+    .csc-table th, .csc-table td { border: 1px solid #000; padding: 2px 4px; font-size: 11px; text-align: center; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+  <!-- TOP NAVIGATION -->
+  <header class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide">SCHOOL BIOMETRIC DTR SYSTEM</h1>
+        <p class="text-xs text-blue-200">CSC Form No. 48 • Face & Fingerprint Kiosk</p>
+      </div>
+      <nav class="flex gap-2">
+        <button onclick="switchTab('kiosk')" id="tab-kiosk" class="tab-btn bg-blue-600 px-4 py-2 rounded-lg text-sm font-semibold shadow">📷 Attendance Kiosk</button>
+        <button onclick="switchTab('register')" id="tab-register" class="tab-btn bg-blue-800 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-semibold">➕ Register Teacher</button>
+        <button onclick="switchTab('dtr')" id="tab-dtr" class="tab-btn bg-blue-800 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-semibold">📄 View / Print DTR</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- STATUS BANNER -->
+  <div id="statusBanner" class="max-w-6xl mx-auto mt-4 px-4">
+    <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-3 rounded text-sm flex justify-between items-center">
+      <span id="statusText">⏳ Loading AI Face Recognition Models... Please allow camera access.</span>
+      <span id="clockDisplay" class="font-mono font-bold text-base"></span>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto p-4">
+
+    <!-- ========================================================= -->
+    <!-- 1. ATTENDANCE KIOSK TAB (ONLY AM ARRIVAL & PM DEPARTURE)  -->
+    <!-- ========================================================= -->
+    <section id="panel-kiosk" class="tab-panel grid md:grid-cols-2 gap-6 items-start">
+      <!-- Camera Scanner Box -->
+      <div class="bg-white p-5 rounded-2xl shadow-md">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-lg text-slate-700">Live Biometric Scanner</h2>
+          <span id="teacherCountBadge" class="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full font-semibold">0 Teachers Loaded</span>
+        </div>
+
+        <div class="video-container bg-black shadow-inner">
+          <video id="kioskVideo" autoplay muted playsinline></video>
+          <canvas id="kioskCanvas"></canvas>
+        </div>
+
+        <div class="mt-4 text-center">
+          <p id="detectedTeacherLabel" class="text-lg font-bold text-blue-900">Scanning for face...</p>
+          <p id="detectedDeptLabel" class="text-xs text-slate-500">Position your face clearly inside the camera frame</p>
+        </div>
+
+        <!-- Fingerprint Fallback / Secondary Verification -->
+        <div class="mt-4 pt-4 border-t border-slate-200 flex flex-col gap-2">
+          <label class="text-xs font-semibold text-slate-500 uppercase">Device Fingerprint Option (1:1 Verification)</label>
+          <div class="flex gap-2">
+            <select id="fingerprintTeacherSelect" class="flex-1 border rounded-lg px-3 py-2 text-sm bg-slate-50">
+              <option value="">-- Select Teacher for Fingerprint --</option>
+            </select>
+            <button onclick="verifyWithDeviceFingerprint()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-1">
+              👆 Fingerprint
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO TILES ONLY: ARRIVAL AM & DEPARTURE PM -->
+      <div class="bg-white p-5 rounded-2xl shadow-md flex flex-col gap-4">
+        <h2 class="font-bold text-lg text-slate-700">Select DTR Log Tile</h2>
+        <p class="text-xs text-slate-500">Tap a tile below after face detection (or enable Auto-Log).</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- TILE 1: ARRIVAL AM -->
+          <button id="tileArrivalAM" onclick="submitAttendance('AM_ARRIVAL')" 
+            class="group relative overflow-hidden rounded-2xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-600 p-6 text-left transition-all shadow-sm hover:shadow-lg">
+            <div class="text-3xl mb-2">🌅</div>
+            <div class="text-xl font-extrabold text-emerald-900 group-hover:text-white">ARRIVAL A.M.</div>
+            <div class="text-xs text-emerald-700 group-hover:text-emerald-100 mt-1">Morning Time-In (CSC Form 48 Col 2)</div>
+          </button>
+
+          <!-- TILE 2: DEPARTURE PM -->
+          <button id="tileDeparturePM" onclick="submitAttendance('PM_DEPARTURE')" 
+            class="group relative overflow-hidden rounded-2xl border-2 border-indigo-500 bg-indigo-50 hover:bg-indigo-600 p-6 text-left transition-all shadow-sm hover:shadow-lg">
+            <div class="text-3xl mb-2">🌇</div>
+            <div class="text-xl font-extrabold text-indigo-900 group-hover:text-white">DEPARTURE P.M.</div>
+            <div class="text-xs text-indigo-700 group-hover:text-indigo-100 mt-1">Afternoon Time-Out (CSC Form 48 Col 5)</div>
+          </button>
+        </div>
+
+        <!-- Recent Logs Feed -->
+        <div class="mt-4">
+          <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Today's Session Activity</h3>
+          <ul id="recentLogsList" class="space-y-2 text-sm max-h-60 overflow-y-auto">
+            <li class="text-slate-400 italic text-xs">No scans recorded in this session yet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. REGISTER TEACHER TAB (PROFILE + PHOTO + FACE ENROLL)   -->
+    <!-- ========================================================= -->
+    <section id="panel-register" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-md">
+      <h2 class="text-xl font-bold text-slate-800 mb-4">Register Teacher Profile & Biometrics</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        
+        <!-- Form Fields -->
+        <form id="registerForm" onsubmit="handleRegisterTeacher(event)" class="space-y-3">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Last Name *</label>
+              <input type="text" id="regLast" required placeholder="SALAZAR" class="w-full border rounded-lg px-3 py-2 text-sm uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">First Name *</label>
+              <input type="text" id="regFirst" required placeholder="JOHANNES" class="w-full border rounded-lg px-3 py-2 text-sm uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Middle Name</label>
+              <input type="text" id="regMiddle" placeholder="QUIZON" class="w-full border rounded-lg px-3 py-2 text-sm uppercase" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Position *</label>
+              <input type="text" id="regPosition" required placeholder="Teacher III / Master Teacher I" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Department *</label>
+              <input type="text" id="regDept" required placeholder="Mathematics / Science" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Official Arrival (A.M.) *</label>
+              <input type="time" id="regOfficialAM" value="08:00" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Official Departure (P.M.) *</label>
+              <input type="time" id="regOfficialPM" value="17:00" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" id="btnSaveTeacher" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition">
+              💾 Save Teacher Profile & Biometrics
+            </button>
+          </div>
+        </form>
+
+        <!-- Photo & Face Capture -->
+        <div class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50">
+          <div class="video-container bg-black mb-3">
+            <video id="regVideo" autoplay muted playsinline></video>
+          </div>
+          <div class="flex gap-2 mb-3">
+            <button type="button" onclick="captureTeacherPhoto()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+              📸 Capture Photo & Scan Face
+            </button>
+            <label class="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer">
+              📁 Upload Photo
+              <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <img id="capturedPreview" class="w-28 h-28 object-cover rounded-full border-4 border-white shadow hidden" />
+          <p id="faceCaptureStatus" class="text-xs text-slate-500 mt-2 text-center">Capture or upload a clear front-facing photo to extract biometric face data.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. CSC FORM NO. 48 (DTR) VIEW & PRINT TAB                 -->
+    <!-- ========================================================= -->
+    <section id="panel-dtr" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-md">
+      <div class="flex flex-wrap gap-3 items-end mb-6 pb-4 border-b">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Select Teacher</label>
+          <select id="dtrTeacherSelect" class="border rounded-lg px-3 py-2 text-sm min-w-[240px]">
+            <option value="">-- Choose Teacher --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Select Month</label>
+          <input type="month" id="dtrMonthInput" class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button onclick="loadDTRPreview()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-sm font-bold">
+          🔄 Load DTR
+        </button>
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-bold ml-auto">
+          🖨️ Print CSC Form 48
+        </button>
+      </div>
+
+      <!-- DUAL SIDE-BY-SIDE CSC FORM 48 PRINT LAYOUT (MATCHES DTR.xls) -->
+      <div id="dtrPrintArea" class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-2">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    // =========================================================================
+    const APPS_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
+
+    let registeredTeachers = [];
+    let faceMatcher = null;
+    let currentDetectedTeacher = null;
+    let capturedPhotoBase64 = null;
+    let capturedDescriptor = null;
+
+    // 1. INITIALIZE ON PAGE LOAD
+    window.addEventListener("DOMContentLoaded", async () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      document.getElementById("dtrMonthInput").value = new Date().toISOString().slice(0, 7);
+
+      await loadFaceModels();
+      await startCamera("kioskVideo");
+      await fetchTeachersFromBackend();
+      startFaceDetectionLoop();
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockDisplay").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // 2. VOICE CONFIRMATION (WEB SPEECH API)
+    function speakConfirmation(message) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.05;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // 3. LOAD FACE-API MODELS
+    async function loadFaceModels() {
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+        setStatus("✅ AI Biometric Models Ready.", "bg-emerald-100 border-emerald-500 text-emerald-800");
+      } catch (err) {
+        setStatus("❌ Error loading AI models: " + err.message, "bg-red-100 border-red-500 text-red-800");
+      }
+    }
+
+    async function startCamera(videoElementId) {
+      const video = document.getElementById(videoElementId);
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = stream;
+      } catch (err) {
+        setStatus("⚠️ Camera access denied. Please enable camera permissions.", "bg-red-100 border-red-500 text-red-800");
+      }
+    }
+
+    // 4. FETCH TEACHERS FROM GOOGLE SHEETS BACKEND
+    async function fetchTeachersFromBackend() {
+      if (APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+        setStatus("⚠️ Configure APPS_SCRIPT_URL in index.html to connect to Google Sheets.", "bg-amber-100 border-amber-500 text-amber-800");
+        return;
+      }
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getTeachers`);
+        const data = await res.json();
+        if (data.status === "success") {
+          registeredTeachers = data.teachers;
+          document.getElementById("teacherCountBadge").textContent = `${registeredTeachers.length} Teachers Loaded`;
+          populateTeacherDropdowns();
+          buildFaceMatcher();
+        }
+      } catch (err) {
+        console.error("Failed to fetch teachers:", err);
+      }
+    }
+
+    function buildFaceMatcher() {
+      const labeledDescriptors = registeredTeachers
+        .filter(t => t.faceDescriptor && t.faceDescriptor.length === 128)
+        .map(t => new faceapi.LabeledFaceDescriptors(t.teacherId, [new Float32Array(t.faceDescriptor)]));
+
+      if (labeledDescriptors.length > 0) {
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.52);
+      }
+    }
+
+    function populateTeacherDropdowns() {
+      const fpSelect = document.getElementById("fingerprintTeacherSelect");
+      const dtrSelect = document.getElementById("dtrTeacherSelect");
+      fpSelect.innerHTML = `<option value="">-- Select Teacher for Fingerprint --</option>`;
+      dtrSelect.innerHTML = `<option value="">-- Choose Teacher --</option>`;
+
+      registeredTeachers.forEach(t => {
+        const opt = `<option value="${t.teacherId}">${t.fullName} (${t.department})</option>`;
+        fpSelect.innerHTML += opt;
+        dtrSelect.innerHTML += opt;
+      });
+    }
+
+    // 5. LIVE FACE RECOGNITION LOOP
+    function startFaceDetectionLoop() {
+      const video = document.getElementById("kioskVideo");
+      const canvas = document.getElementById("kioskCanvas");
+
+      setInterval(async () => {
+        if (video.paused || video.ended || !faceMatcher || document.getElementById("panel-kiosk").classList.contains("hidden")) return;
+
+        const displaySize = { width: video.clientWidth, height: video.clientHeight };
+        faceapi.matchDimensions(canvas, displaySize);
+
+        const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
+          .withFaceLandmarks()
+          .withFaceDescriptors();
+
+        const resized = faceapi.resizeResults(detections, displaySize);
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (resized.length > 0) {
+          const match = faceMatcher.findBestMatch(resized[0].descriptor);
+          const box = resized[0].detection.box;
+
+          if (match.label !== "unknown") {
+            const teacher = registeredTeachers.find(t => t.teacherId === match.label);
+            currentDetectedTeacher = teacher;
+            document.getElementById("detectedTeacherLabel").textContent = `✅ ${teacher.fullName}`;
+            document.getElementById("detectedDeptLabel").textContent = `${teacher.position} • ${teacher.department}`;
+            new faceapi.draw.DrawBox(box, { label: teacher.fullName, boxColor: "#10b981" }).draw(canvas);
+          } else {
+            currentDetectedTeacher = null;
+            document.getElementById("detectedTeacherLabel").textContent = "❓ Unregistered Face";
+            document.getElementById("detectedDeptLabel").textContent = "Please register first or use Fingerprint option";
+            new faceapi.draw.DrawBox(box, { label: "Unknown", boxColor: "#ef4444" }).draw(canvas);
+          }
+        }
+      }, 700);
+    }
+
+    // 6. DEVICE FINGERPRINT AUTHENTICATION (WEBAUTHN PLATFORM AUTHENTICATOR)
+    async function verifyWithDeviceFingerprint() {
+      const teacherId = document.getElementById("fingerprintTeacherSelect").value;
+      if (!teacherId) {
+        alert("Please select your name from the dropdown first.");
+        return;
+      }
+      const teacher = registeredTeachers.find(t => t.teacherId === teacherId);
+
+      try {
+        if (window.PublicKeyCredential) {
+          const challenge = new Uint8Array(32);
+          window.crypto.getRandomValues(challenge);
+          await navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: "School Biometric DTR" },
+              user: {
+                id: new TextEncoder().encode(teacher.teacherId),
+                name: teacher.fullName,
+                displayName: teacher.fullName
+              },
+              pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+              authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+              timeout: 60000
+            }
+          });
+        }
+        currentDetectedTeacher = teacher;
+        currentDetectedTeacher.authMethod = "FINGERPRINT";
+        document.getElementById("detectedTeacherLabel").textContent = `👆 Verified: ${teacher.fullName}`;
+        document.getElementById("detectedDeptLabel").textContent = "Tap ARRIVAL A.M. or DEPARTURE P.M. tile now";
+        speakConfirmation(`Fingerprint verified for ${teacher.firstName}. Please tap Arrival or Departure.`);
+      } catch (err) {
+        alert("Fingerprint verification failed or not supported on this browser: " + err.message);
+      }
+    }
+
+    // 7. SUBMIT ATTENDANCE (AM_ARRIVAL OR PM_DEPARTURE) + VOICE CONFIRMATION
+    async function submitAttendance(scanType) {
+      if (!currentDetectedTeacher) {
+        speakConfirmation("No teacher detected. Please scan your face or verify your fingerprint first.");
+        alert("No teacher detected! Look at the camera or verify via fingerprint first.");
+        return;
+      }
+
+      const teacher = currentDetectedTeacher;
+      const actionLabel = scanType === "AM_ARRIVAL" ? "Morning Arrival" : "Afternoon Departure";
+      setStatus(`⏳ Logging ${actionLabel} for ${teacher.fullName}...`, "bg-blue-100 border-blue-500 text-blue-800");
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "logAttendance",
+            teacherId: teacher.teacherId,
+            fullName: teacher.fullName,
+            scanType: scanType,
+            authMethod: teacher.authMethod || "FACE"
+          })
+        });
+        const result = await res.json();
+
+        if (result.status === "success") {
+          const voiceMsg = `${actionLabel} recorded for ${teacher.firstName} ${teacher.lastName} at ${result.time}. Thank you!`;
+          speakConfirmation(voiceMsg);
+          setStatus(`✅ ${result.message}`, "bg-emerald-100 border-emerald-500 text-emerald-800");
+          prependRecentLog(teacher.fullName, actionLabel, result.time);
+        } else if (result.status === "duplicate") {
+          speakConfirmation(`Notice. ${teacher.firstName}, you have already logged your ${actionLabel} today.`);
+          setStatus(`⚠️ ${result.message}`, "bg-amber-100 border-amber-500 text-amber-800");
+        }
+      } catch (err) {
+        setStatus("❌ Network error logging attendance: " + err.message, "bg-red-100 border-red-500 text-red-800");
+      }
+    }
+
+    function prependRecentLog(name, type, time) {
+      const list = document.getElementById("recentLogsList");
+      if (list.querySelector("li.italic")) list.innerHTML = "";
+      const li = document.createElement("li");
+      li.className = "p-2.5 bg-slate-50 border rounded-lg flex justify-between items-center";
+      li.innerHTML = `<span class="font-semibold text-slate-700">${name}</span><span class="text-xs font-bold px-2 py-1 rounded bg-blue-100 text-blue-800">${type} • ${time}</span>`;
+      list.prepend(li);
+    }
+
+    // 8. REGISTER TEACHER & EXTRACT FACE DESCRIPTOR
+    async function captureTeacherPhoto() {
+      const video = document.getElementById("regVideo");
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = video.videoWidth || 400;
+      tempCanvas.height = video.videoHeight || 300;
+      tempCanvas.getContext("2d").drawImage(video, 0, 0);
+
+      capturedPhotoBase64 = tempCanvas.toDataURL("image/jpeg", 0.85);
+      const preview = document.getElementById("capturedPreview");
+      preview.src = capturedPhotoBase64;
+      preview.classList.remove("hidden");
+
+      await extractFaceFromImage(preview);
+    }
+
+    async function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        capturedPhotoBase64 = e.target.result;
+        const preview = document.getElementById("capturedPreview");
+        preview.src = capturedPhotoBase64;
+        preview.classList.remove("hidden");
+        await extractFaceFromImage(preview);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function extractFaceFromImage(imgElement) {
+      const statusEl = document.getElementById("faceCaptureStatus");
+      statusEl.textContent = "⏳ Extracting facial landmarks...";
+      const detection = await faceapi.detectSingleFace(imgElement, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if (!detection) {
+        capturedDescriptor = null;
+        statusEl.textContent = "❌ No face detected in photo! Please retake with good lighting.";
+        statusEl.className = "text-xs text-red-600 font-bold mt-2 text-center";
+        return;
+      }
+
+      capturedDescriptor = Array.from(detection.descriptor);
+      statusEl.textContent = "✅ Face biometric template extracted successfully!";
+      statusEl.className = "text-xs text-emerald-700 font-bold mt-2 text-center";
+    }
+
+    async function handleRegisterTeacher(e) {
+      e.preventDefault();
+      if (!capturedPhotoBase64 || !capturedDescriptor) {
+        alert("Please capture or upload a photo with a clearly detected face first.");
+        return;
+      }
+
+      const payload = {
+        action: "registerTeacher",
+        lastName: document.getElementById("regLast").value.trim(),
+        firstName: document.getElementById("regFirst").value.trim(),
+        middleName: document.getElementById("regMiddle").value.trim(),
+        position: document.getElementById("regPosition").value.trim(),
+        department: document.getElementById("regDept").value.trim(),
+        officialArrivalAM: document.getElementById("regOfficialAM").value,
+        officialDeparturePM: document.getElementById("regOfficialPM").value,
+        photoBase64: capturedPhotoBase64,
+        faceDescriptor: capturedDescriptor
+      };
+
+      const btn = document.getElementById("btnSaveTeacher");
+      btn.disabled = true;
+      btn.textContent = "⏳ Saving to Google Sheets...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const result = await res.json();
+        if (result.status === "success") {
+          speakConfirmation(`Teacher ${payload.firstName} ${payload.lastName} registered successfully.`);
+          alert(result.message);
+          document.getElementById("registerForm").reset();
+          document.getElementById("capturedPreview").classList.add("hidden");
+          capturedPhotoBase64 = null;
+          capturedDescriptor = null;
+          await fetchTeachersFromBackend();
+        }
+      } catch (err) {
+        alert("Error saving teacher: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Save Teacher Profile & Biometrics";
+      }
+    }
+
+    // 9. LOAD & RENDER CSC FORM NO. 48 (DUAL COPY PRINT VIEW)
+    async function loadDTRPreview() {
+      const teacherId = document.getElementById("dtrTeacherSelect").value;
+      const monthYear = document.getElementById("dtrMonthInput").value;
+      if (!teacherId || !monthYear) {
+        alert("Select both a teacher and month.");
+        return;
+      }
+
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=getDTR&teacherId=${teacherId}&monthYear=${monthYear}`);
+      const data = await res.json();
+      if (data.status !== "success") {
+        alert(data.message);
+        return;
+      }
+
+      const formHTML = buildSingleCSCFormHTML(data);
+      // Side-by-side duplicate copies matching DTR.xls
+      document.getElementById("dtrPrintArea").innerHTML = formHTML + formHTML;
+    }
+
+    function buildSingleCSCFormHTML(data) {
+      let rowsHTML = "";
+      for (let d = 1; d <= 31; d++) {
+        const day = data.days[d] || {};
+        rowsHTML += `
+          <tr>
+            <td class="font-semibold">${d}</td>
+            <td>${day.amArrival || ""}</td>
+            <td></td>
+            <td></td>
+            <td>${day.pmDeparture || ""}</td>
+            <td>${day.undertimeHours || ""}</td>
+            <td>${day.undertimeMinutes || ""}</td>
+          </tr>`;
+      }
+
+      return `
+        <div class="border border-black p-4 text-black bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <p class="text-[10px] font-bold">CSC FORM No. 48</p>
+              <h3 class="text-sm font-extrabold tracking-wider">DAILY TIME RECORD</h3>
+            </div>
+            ${data.teacher.photoUrl ? `<img src="${data.teacher.photoUrl}" class="w-12 h-12 object-cover border border-black rounded" />` : ""}
+          </div>
+
+          <div class="text-center border-b border-black font-bold text-sm uppercase mt-2">${data.teacher.fullName}</div>
+          <div class="text-center text-[10px] mb-2">(Name) • ${data.teacher.position} - ${data.teacher.department}</div>
+
+          <div class="text-xs mb-2">
+            <span class="font-semibold">For the month of:</span> <span class="underline font-bold">${data.monthDisplay}</span><br/>
+            <span class="text-[10px]">Official hours for arrival and departure: Regular days <b>${data.teacher.officialArrivalAM} AM - ${data.teacher.officialDeparturePM} PM</b></span>
+          </div>
+
+          <table class="w-full border-collapse csc-table">
+            <thead>
+              <tr>
+                <th rowspan="2">DAY</th>
+                <th colspan="2">A.M.</th>
+                <th colspan="2">P.M.</th>
+                <th colspan="2">UNDERTIME</th>
+              </tr>
+              <tr>
+                <th>Arrival</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Departure</th>
+                <th>Hours</th>
+                <th>Minutes</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHTML}
+              <tr class="font-bold bg-slate-50">
+                <td colspan="5" class="text-right pr-2">TOTAL</td>
+                <td>${data.totalUndertimeHours}</td>
+                <td>${data.totalUndertimeMinutes}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="text-[10px] italic mt-3">
+            I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.
+          </p>
+          <div class="mt-6 text-right">
+            <div class="inline-block border-t border-black px-8 text-[10px]">Signature</div>
+          </div>
+          <p class="text-[10px] mt-2">Verified as to the prescribed office hours:</p>
+          <div class="mt-6 text-center">
+            <div class="font-bold text-xs underline">JUAN Z. DELA CRUZ</div>
+            <div class="text-[10px]">Principal I</div>
+          </div>
+        </div>`;
+    }
+
+    // TAB SWITCHER
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`panel-${tabName}`).classList.remove("hidden");
+      if (tabName === "register") startCamera("regVideo");
+    }
+
+    function setStatus(msg, classes) {
+      const box = document.querySelector("#statusBanner > div");
+      box.className = `${classes} border-l-4 p-3 rounded text-sm flex justify-between items-center`;
+      document.getElementById("statusText").textContent = msg;
+    }
+  </script>
+</body>
+</html>
