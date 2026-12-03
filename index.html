@@ -43,9 +43,13 @@
       </div>
 
       <nav class="flex flex-wrap gap-2 items-center">
-        <button onclick="togglePAChime()" id="btnPAChime" title="Test or toggle Ship/Train Station PA Chime"
+        <button onclick="testFilipinoPAVoice()" title="Preview Filipino PA Chime & Voice"
+          class="bg-white/10 hover:bg-white/20 text-emerald-300 border border-emerald-400/40 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
+          🎙️ Test Voice
+        </button>
+        <button onclick="togglePAChime()" id="btnPAChime" title="Toggle Ship/Train Station PA Chime"
           class="bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
-          🔔 PA Chime: ON
+          🔔 Chime: ON
         </button>
         <button onclick="switchTab('kiosk')" id="tab-kiosk" class="tab-btn bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-md transition">
           📷 Biometric Kiosk
@@ -465,7 +469,7 @@
     }
 
     // =========================================================================
-    // SHIP / TRAIN / TERMINAL STATION PA CHIME ENGINE (100% OFFLINE WEB AUDIO)
+    // SHIP / TRAIN / TERMINAL STATION PA CHIME ENGINE (BRISK & CRISP)
     // =========================================================================
     let paChimeEnabled = true;
     let sharedAudioCtx = null;
@@ -485,27 +489,35 @@
       paChimeEnabled = !paChimeEnabled;
       const btn = document.getElementById("btnPAChime");
       if (paChimeEnabled) {
-        btn.textContent = "🔔 PA Chime: ON";
+        btn.textContent = "🔔 Chime: ON";
         btn.className = "bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 px-3 py-2.5 rounded-xl text-xs font-extrabold transition";
         playStationChime("success");
       } else {
-        btn.textContent = "🔕 PA Chime: OFF";
+        btn.textContent = "🔕 Chime: OFF";
         btn.className = "bg-white/5 hover:bg-white/15 text-slate-400 border border-white/15 px-3 py-2.5 rounded-xl text-xs font-extrabold transition";
       }
     }
 
+    function testFilipinoPAVoice() {
+      getAudioContext();
+      speakConfirmation(
+        "Magandang araw, Sir at Ma'am! Handa na po ang C P G H S Biometric Kiosk. Maraming salamat po!",
+        true,
+        "success"
+      );
+    }
+
     /**
-     * Synthesizes a warm, resonant Ship / Railway / Airport Terminal PA chime
-     * and returns the duration (ms) before the announcer voice begins.
+     * Synthesizes a brisk, crisp Ship / MRT / Airport Terminal PA chime
+     * and returns the short handover delay (ms) before the Filipino announcer speaks.
      */
     function playStationChime(toneType = "success") {
       if (!paChimeEnabled) return 0;
       const ctx = getAudioContext();
       if (!ctx) return 0;
 
-      const now = ctx.currentTime + 0.03;
+      const now = ctx.currentTime + 0.02;
 
-      // Helper to strike a warm metallic/bell PA chime note with soft harmonic overtone
       function strikeBellNote(freq, startTime, duration, volume = 0.22) {
         const fundamental = ctx.createOscillator();
         const overtone = ctx.createOscillator();
@@ -518,14 +530,13 @@
         overtone.type = "triangle";
         overtone.frequency.setValueAtTime(freq * 2, startTime);
 
-        // Smooth station PA bell attack and resonant tail
         gainNode.gain.setValueAtTime(0.0001, startTime);
-        gainNode.gain.exponentialRampToValueAtTime(volume, startTime + 0.025);
+        gainNode.gain.exponentialRampToValueAtTime(volume, startTime + 0.018);
         gainNode.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
         overtoneGain.gain.setValueAtTime(0.0001, startTime);
-        overtoneGain.gain.exponentialRampToValueAtTime(volume * 0.22, startTime + 0.015);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.55);
+        overtoneGain.gain.exponentialRampToValueAtTime(volume * 0.22, startTime + 0.012);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.5);
 
         fundamental.connect(gainNode);
         overtone.connect(overtoneGain);
@@ -534,33 +545,33 @@
 
         fundamental.start(startTime);
         overtone.start(startTime);
-        fundamental.stop(startTime + duration + 0.05);
-        overtone.stop(startTime + duration + 0.05);
+        fundamental.stop(startTime + duration + 0.04);
+        overtone.stop(startTime + duration + 0.04);
       }
 
       if (toneType === "info") {
-        // 2-Note Terminal Gate / QR Accepted Chime (E5 -> G#5)
-        strikeBellNote(659.25, now, 0.55, 0.20);
-        strikeBellNote(830.61, now + 0.24, 0.75, 0.22);
-        return 620;
+        // Brisk 2-Note Terminal Gate Chime (E5 -> G#5)
+        strikeBellNote(659.25, now, 0.42, 0.20);
+        strikeBellNote(830.61, now + 0.16, 0.55, 0.22);
+        return 420;
       } else if (toneType === "caution") {
-        // 2-Pulse Railway / Vessel Caution Chime (A4 -> F4)
-        strikeBellNote(440.00, now, 0.50, 0.22);
-        strikeBellNote(349.23, now + 0.26, 0.70, 0.22);
-        return 650;
+        // Brisk 2-Pulse Railway Caution Chime (A4 -> F4)
+        strikeBellNote(440.00, now, 0.38, 0.22);
+        strikeBellNote(349.23, now + 0.18, 0.52, 0.22);
+        return 450;
       } else if (toneType === "error") {
-        // Descending Station Alert Gong (G4 -> D4 -> G3)
-        strikeBellNote(392.00, now, 0.45, 0.22);
-        strikeBellNote(293.66, now + 0.24, 0.55, 0.22);
-        strikeBellNote(196.00, now + 0.48, 0.80, 0.20);
-        return 820;
+        // Brisk Descending Station Alert Gong (G4 -> D4 -> G3)
+        strikeBellNote(392.00, now, 0.34, 0.22);
+        strikeBellNote(293.66, now + 0.17, 0.42, 0.22);
+        strikeBellNote(196.00, now + 0.34, 0.60, 0.20);
+        return 560;
       } else {
-        // Classic 4-Note Ship / Train Terminal Welcome Chime (C5 -> E5 -> G5 -> C6)
-        strikeBellNote(523.25, now, 0.65, 0.20);
-        strikeBellNote(659.25, now + 0.22, 0.65, 0.20);
-        strikeBellNote(783.99, now + 0.44, 0.70, 0.21);
-        strikeBellNote(1046.50, now + 0.68, 1.15, 0.24);
-        return 980;
+        // Brisk 4-Note Ship / Train Terminal Chime (C5 -> E5 -> G5 -> C6)
+        strikeBellNote(523.25, now, 0.45, 0.20);
+        strikeBellNote(659.25, now + 0.15, 0.45, 0.20);
+        strikeBellNote(783.99, now + 0.30, 0.50, 0.21);
+        strikeBellNote(1046.50, now + 0.46, 0.85, 0.24);
+        return 660;
       }
     }
 
@@ -582,7 +593,7 @@
     // =========================================================================
     // CENTERED KIOSK POP-UP & CAUTION MODAL HELPER
     // =========================================================================
-    function showKioskPopup({ type = "success", badge = "", title = "", message = "", timeText = "", autoCloseMs = 4200 }) {
+    function showKioskPopup({ type = "success", badge = "", title = "", message = "", timeText = "", autoCloseMs = 3800 }) {
       const modal = document.getElementById("kioskPopupModal");
       const card = document.getElementById("kioskPopupCard");
       const iconEl = document.getElementById("kioskPopupIcon");
@@ -653,31 +664,34 @@
     }
 
     // =========================================================================
-    // POLITE, SOFT-SPOKEN & MOTIVATING TAGALOG MALE PA VOICE ENGINE
+    // AUTHENTIC FILIPINO PA ANNOUNCER VOICE ENGINE (WARM, POLITE & BRISK)
     // =========================================================================
-    let selectedTagalogMaleVoice = null;
+    let selectedFilipinoVoice = null;
     let voiceQueueTimer = null;
 
-    function loadTagalogMaleVoice() {
+    function loadFilipinoVoice() {
       if (!("speechSynthesis" in window)) return;
       const voices = window.speechSynthesis.getVoices();
       if (!voices || voices.length === 0) return;
 
-      selectedTagalogMaleVoice =
-        voices.find(v => /fil|tl/i.test(v.lang) && /angelo|male|lalaki|man|boy/i.test(v.name)) ||
+      // Priority 1: Authentic Filipino / Tagalog voice (e.g. Microsoft Angelo, fil-PH, tl-PH)
+      selectedFilipinoVoice =
+        voices.find(v => /fil|tl/i.test(v.lang) && /angelo|filipino|tagalog|male|lalaki|man/i.test(v.name)) ||
         voices.find(v => /fil|tl/i.test(v.lang)) ||
+        voices.find(v => /filipino|tagalog|angelo|blessica/i.test(v.name)) ||
+        // Priority 2: Warm, natural male voice fallback if OS lacks fil-PH language pack
         voices.find(v => /en/i.test(v.lang) && /guy|andrew|christopher|daniel|david|james|mark|male/i.test(v.name)) ||
         null;
     }
 
     if ("speechSynthesis" in window) {
-      loadTagalogMaleVoice();
-      window.speechSynthesis.onvoiceschanged = loadTagalogMaleVoice;
+      loadFilipinoVoice();
+      window.speechSynthesis.onvoiceschanged = loadFilipinoVoice;
     }
 
     /**
-     * Plays the Ship/Train/Terminal PA chime (if chimeType is given),
-     * then speaks the calm, polite Tagalog male PA announcement.
+     * Plays the brisk Ship/Train/Terminal PA chime (if chimeType is given),
+     * then speaks with an authentic, brisk, warm Filipino PA announcer cadence.
      */
     function speakConfirmation(message, isTagalog = true, chimeType = null) {
       if (voiceQueueTimer) {
@@ -692,18 +706,18 @@
 
       if (!("speechSynthesis" in window)) return;
       voiceQueueTimer = setTimeout(() => {
-        if (!selectedTagalogMaleVoice) loadTagalogMaleVoice();
+        if (!selectedFilipinoVoice) loadFilipinoVoice();
         const utterance = new SpeechSynthesisUtterance(message);
         if (isTagalog) {
-          utterance.lang = "fil-PH";
-          if (selectedTagalogMaleVoice) {
-            utterance.voice = selectedTagalogMaleVoice;
+          utterance.lang = (selectedFilipinoVoice && selectedFilipinoVoice.lang) ? selectedFilipinoVoice.lang : "fil-PH";
+          if (selectedFilipinoVoice) {
+            utterance.voice = selectedFilipinoVoice;
           }
         }
-        // Calm, dignified, warm station/ship PA announcer cadence
-        utterance.rate = 0.91;
-        utterance.pitch = 0.86;
-        utterance.volume = 0.96;
+        // Brisk, warm, natural Filipino PA announcer tone
+        utterance.rate = 1.08;
+        utterance.pitch = 0.94;
+        utterance.volume = 0.98;
         window.speechSynthesis.speak(utterance);
       }, delayMs);
     }
@@ -1132,7 +1146,7 @@
     }
 
     // =========================================================================
-    // 5. DUAL-FACTOR QR + FACE SCAN LOOP (TERMINAL PA CHIME + TAGALOG VOICE)
+    // 5. DUAL-FACTOR QR + FACE SCAN LOOP (BRISK FILIPINO PA VOICE)
     // =========================================================================
     function startCombinedQRAndFaceLoop() {
       const video = document.getElementById("kioskVideo");
@@ -1167,13 +1181,13 @@
             document.getElementById("detectedTeacherLabel").textContent = `🪪 QR Verified: ${honorific} ${foundTeacher.fullName}`;
             document.getElementById("detectedDeptLabel").textContent = `Hakbang 2: Tumingin nang direkta sa kamera, ${honorific} ${foundTeacher.firstName}...`;
 
-            const qrMsg = `Atensyon po. Tinanggap na ang QR badge ni ${honorific} ${foundTeacher.firstName}. Mangyaring tumingin nang direkta sa kamera para sa pagpapatunay ng mukha.`;
+            const qrMsg = `Tinanggap na po ang QR badge ni ${honorific} ${foundTeacher.firstName}. Mangyaring tumingin sa kamera.`;
             showKioskPopup({
               type: "info",
               badge: "HAKBANG 1: TINANGGAP ANG QR BADGE",
               title: `${honorific} ${foundTeacher.fullName}`,
               message: qrMsg,
-              autoCloseMs: 3200
+              autoCloseMs: 2600
             });
             speakConfirmation(qrMsg, true, "info");
           }
@@ -1206,22 +1220,22 @@
               document.getElementById("detectedDeptLabel").textContent = `⚠️ Paalala: Hindi tumugma ang mukha sa QR badge ni ${honorific} ${qrTargetTeacher.firstName}!`;
 
               const nowMs = Date.now();
-              if (nowMs - lastMismatchAlertAt > 5500) {
+              if (nowMs - lastMismatchAlertAt > 4800) {
                 lastMismatchAlertAt = nowMs;
-                const mismatchMsg = `Paalala po. Hindi tumugma ang iyong mukha sa na-scan na QR badge ni ${honorific} ${qrTargetTeacher.firstName}. Mangyaring humarap nang maayos sa kamera.`;
+                const mismatchMsg = `Paalala po, hindi tumugma ang mukha sa QR badge ni ${honorific} ${qrTargetTeacher.firstName}. Humarap po nang maayos sa kamera.`;
                 showKioskPopup({
                   type: "caution",
                   badge: "PAALALA • HINDI TUGMA ANG MUKHA",
                   title: "Hindi Tugma ang Pagkakakilanlan",
                   message: mismatchMsg,
-                  autoCloseMs: 3600
+                  autoCloseMs: 3200
                 });
                 speakConfirmation(mismatchMsg, true, "caution");
               }
             }
           }
         }
-      }, 550);
+      }, 500);
     }
 
     function resetKioskScan() {
@@ -1234,7 +1248,7 @@
     }
 
     // =========================================================================
-    // 6. ATTENDANCE LOGGING (SHIP/TRAIN PA CHIME + TAGALOG VOICE + POP-UP)
+    // 6. ATTENDANCE LOGGING (BRISK FILIPINO PA VOICE + CENTERED POP-UP)
     // =========================================================================
     let isSubmittingAttendance = false;
 
@@ -1242,7 +1256,7 @@
       if (isSubmittingAttendance) return;
 
       if (!qrTargetTeacher || !verifiedTeacher || qrTargetTeacher.teacherId !== verifiedTeacher.teacherId) {
-        const cautionMsg = "Paalala po, Sir o Ma'am. Mangyaring i-scan muna ang iyong QR badge at ipasuri ang iyong mukha sa kamera.";
+        const cautionMsg = "Paalala po, Sir o Ma'am. I-scan muna ang iyong QR badge at ipasuri ang mukha sa kamera.";
         speakConfirmation(cautionMsg, true, "caution");
         if (!isAutoTriggered) {
           showKioskPopup({
@@ -1250,7 +1264,7 @@
             badge: "PAALALA • KULANG ANG PAGPAPATUNAY",
             title: "I-scan Muna ang QR at Mukha",
             message: cautionMsg,
-            autoCloseMs: 4000
+            autoCloseMs: 3600
           });
         }
         return;
@@ -1262,8 +1276,8 @@
       const pst = getPhilippineTimeParts(now);
 
       if (scanType === "AM_ARRIVAL" && pst.dayPeriod !== "AM") {
-        const errMsg = `Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng Pagpasok (A.M.) ay pinahihintulutan lamang mula 12:00 AM hanggang 11:59 AM PST. Kasalukuyang oras: ${pst.timeStr}.`;
-        speakConfirmation(`Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng pagpasok ay para lamang sa oras ng umaga.`, true, "error");
+        const errMsg = `Paumanhin po, ${honorific} ${teacher.firstName}. Ang Pagpasok (A.M.) ay mula 12:00 AM hanggang 11:59 AM PST lamang. Kasalukuyang oras: ${pst.timeStr}.`;
+        speakConfirmation(`Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagpasok ay para sa oras ng umaga lamang.`, true, "error");
         setStatus(`⛔ ${errMsg}`, "bg-rose-50 border-rose-600 text-rose-900");
         showKioskPopup({
           type: "error",
@@ -1271,13 +1285,13 @@
           title: `Para Lamang sa Umaga (${honorific} ${teacher.firstName})`,
           message: errMsg,
           timeText: `Kasalukuyang Oras: ${pst.timeStr} PST`,
-          autoCloseMs: 4500
+          autoCloseMs: 4000
         });
         return;
       }
       if (scanType === "PM_DEPARTURE" && pst.dayPeriod !== "PM") {
-        const errMsg = `Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng Pag-uwi (P.M.) ay pinahihintulutan lamang mula 12:00 PM hanggang 11:59 PM PST. Kasalukuyang oras: ${pst.timeStr}.`;
-        speakConfirmation(`Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng pag-uwi ay para lamang sa oras ng hapon.`, true, "error");
+        const errMsg = `Paumanhin po, ${honorific} ${teacher.firstName}. Ang Pag-uwi (P.M.) ay mula 12:00 PM hanggang 11:59 PM PST lamang. Kasalukuyang oras: ${pst.timeStr}.`;
+        speakConfirmation(`Paumanhin po, ${honorific} ${teacher.firstName}. Ang pag-uwi ay para sa oras ng hapon lamang.`, true, "error");
         setStatus(`⛔ ${errMsg}`, "bg-rose-50 border-rose-600 text-rose-900");
         showKioskPopup({
           type: "error",
@@ -1285,14 +1299,14 @@
           title: `Para Lamang sa Hapon (${honorific} ${teacher.firstName})`,
           message: errMsg,
           timeText: `Kasalukuyang Oras: ${pst.timeStr} PST`,
-          autoCloseMs: 4500
+          autoCloseMs: 4000
         });
         return;
       }
 
       isSubmittingAttendance = true;
       try {
-        const actionLabelTagalog = scanType === "AM_ARRIVAL" ? "Pagpasok sa Umaga (A.M.)" : "Pag-uwi sa Hapon (P.M.)";
+        const actionLabelTagalog = scanType === "AM_ARRIVAL" ? "Pagpasok sa Umaga" : "Pag-uwi sa Hapon";
         const actionLabelEng = scanType === "AM_ARRIVAL" ? "Morning Time-In (A.M.)" : "Afternoon Time-Out (P.M.)";
         const dateStr = pst.dateStr;
         const monthYear = pst.monthYear;
@@ -1303,7 +1317,7 @@
         const existingLogs = await dbGetAll("logs");
         const dup = existingLogs.find(l => l.teacherId === teacher.teacherId && l.dateStr === dateStr && l.scanType === scanType);
         if (dup) {
-          const dupMsg = `Paalala po, ${honorific} ${teacher.firstName}. Naitala na po ang iyong ${actionLabelTagalog} ngayong araw sa ganap na ${dup.timeStr}. Maraming salamat po.`;
+          const dupMsg = `Paalala po, ${honorific} ${teacher.firstName}. Naitala na ang iyong ${actionLabelTagalog} kaninang ${dup.timeStr}. Salamat po!`;
           speakConfirmation(dupMsg, true, "caution");
           setStatus(`⚠️ ${honorific} ${teacher.fullName} — ${dupMsg}`, "bg-amber-50 border-amber-500 text-amber-900");
           showKioskPopup({
@@ -1312,7 +1326,7 @@
             title: `${honorific} ${teacher.fullName}`,
             message: dupMsg,
             timeText: `Unang Naitala: ${dup.timeStr} PST`,
-            autoCloseMs: 4500
+            autoCloseMs: 4000
           });
           resetKioskScan();
           return;
@@ -1338,10 +1352,10 @@
         await refreshPendingSyncCounter();
 
         const motivation = scanType === "AM_ARRIVAL"
-          ? `Maraming salamat at pagpalain ang iyong makabuluhang pagtuturo ngayong araw, ${honorific} ${teacher.firstName}!`
-          : `Maraming salamat sa iyong dedikasyon at serbisyo ngayong araw, ${honorific} ${teacher.firstName}. Mag-ingat po sa pag-uwi!`;
+          ? `Maraming salamat at pagpalain ang iyong pagtuturo ngayong araw, ${honorific} ${teacher.firstName}!`
+          : `Maraming salamat sa iyong serbisyo, ${honorific} ${teacher.firstName}. Ingat po sa pag-uwi!`;
 
-        const successVoice = `Magandang araw, ${honorific} ${teacher.firstName}! Matagumpay na naitala ang iyong ${actionLabelTagalog} sa ganap na ${timeStr}. ${motivation}`;
+        const successVoice = `Magandang araw, ${honorific} ${teacher.firstName}! Naitala na ang iyong ${actionLabelTagalog} sa ganap na ${timeStr}. ${motivation}`;
         speakConfirmation(successVoice, true, "success");
 
         setStatus(`✅ ${actionLabelEng} saved locally for ${honorific} ${teacher.fullName} at ${timeStr}${navigator.onLine ? " — syncing to Google Sheets..." : " (Offline Vault)"}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
@@ -1350,9 +1364,9 @@
           type: "success",
           badge: `MATAGUMPAY NA ${actionLabelTagalog.toUpperCase()}`,
           title: `${honorific} ${teacher.fullName}`,
-          message: `Matagumpay na naitala ang iyong ${actionLabelTagalog}. ${motivation}`,
+          message: `Naitala na ang iyong ${actionLabelTagalog}. ${motivation}`,
           timeText: `${dateStr} • ${timeStr} PST`,
-          autoCloseMs: 4800
+          autoCloseMs: 4200
         });
 
         resetKioskScan();
@@ -1361,7 +1375,7 @@
           await syncOfflineDataNow();
         }
       } finally {
-        setTimeout(() => { isSubmittingAttendance = false; }, 1200);
+        setTimeout(() => { isSubmittingAttendance = false; }, 1100);
       }
     }
 
@@ -1545,8 +1559,8 @@
 
       speakConfirmation(
         isEditing
-          ? `Matagumpay na na-update ang tala ni ${honorific} ${firstName}.`
-          : `Matagumpay na nairehistro si ${honorific} ${firstName}. Handa na ang QR badge.`,
+          ? `Na-update na po ang tala ni ${honorific} ${firstName}.`
+          : `Nairehistro na po si ${honorific} ${firstName}. Handa na ang QR badge.`,
         true,
         "success"
       );
@@ -1609,7 +1623,7 @@
       await loadTeachersFromLocalDB();
       await refreshPendingSyncCounter();
 
-      speakConfirmation(`Matagumpay na nabura ang tala ni ${honorific} ${teacher.firstName}.`, true, "caution");
+      speakConfirmation(`Nabura na po ang tala ni ${honorific} ${teacher.firstName}.`, true, "caution");
       setStatus(`🗑️ Removed ${honorific} ${teacher.fullName}${navigator.onLine ? " — syncing deletion to Google Sheets..." : " (Queued in Offline Vault)"}`, "bg-amber-50 border-amber-500 text-amber-900");
 
       if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
