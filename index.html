@@ -43,6 +43,10 @@
       </div>
 
       <nav class="flex flex-wrap gap-2 items-center">
+        <button onclick="togglePAChime()" id="btnPAChime" title="Test or toggle Ship/Train Station PA Chime"
+          class="bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
+          🔔 PA Chime: ON
+        </button>
         <button onclick="switchTab('kiosk')" id="tab-kiosk" class="tab-btn bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-md transition">
           📷 Biometric Kiosk
         </button>
@@ -58,6 +62,30 @@
       </nav>
     </div>
   </header>
+
+  <!-- CENTERED BIOMETRIC VERIFICATION & CAUTION POP-UP MODAL -->
+  <div id="kioskPopupModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div id="kioskPopupCard" class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-emerald-500 text-center transform transition-all">
+      <div id="kioskPopupIcon" class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl shadow-inner">
+        ✅
+      </div>
+      <span id="kioskPopupBadge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-2">
+        MATAGUMPAY NA PAGPAPATUNAY
+      </span>
+      <h3 id="kioskPopupTitle" class="text-xl font-extrabold text-slate-900 mb-2">
+        Naitala na ang Iyong Oras
+      </h3>
+      <p id="kioskPopupMessage" class="text-sm text-slate-700 leading-relaxed mb-4">
+        Maraming salamat!
+      </p>
+      <div id="kioskPopupTimeBox" class="hidden mb-5 py-2.5 px-4 rounded-xl bg-slate-900 text-amber-400 font-mono font-extrabold text-base shadow-inner">
+      </div>
+      <button type="button" onclick="closeKioskPopup()" id="kioskPopupCloseBtn"
+        class="w-full bg-blue-950 hover:bg-blue-900 text-amber-400 font-extrabold py-3 rounded-xl text-sm shadow-md transition">
+        OK • Naiintindihan Ko
+      </button>
+    </div>
+  </div>
 
   <!-- ENCRYPTED ADMIN AUTHENTICATION MODAL -->
   <div id="adminModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
@@ -202,7 +230,7 @@
           <form id="registerForm" onsubmit="handleSaveTeacher(event)" class="lg:col-span-7 space-y-4">
             <input type="hidden" id="editingTeacherId" value="" />
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Last Name *</label>
                 <input type="text" id="regLast" required placeholder="SALAZAR" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-blue-800 focus:outline-none" />
@@ -214,6 +242,14 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Middle Name</label>
                 <input type="text" id="regMiddle" placeholder="QUIZON" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-blue-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sex (Honorific) *</label>
+                <select id="regSex" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-blue-800 focus:outline-none">
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male (Sir)</option>
+                  <option value="Female">Female (Ma'am)</option>
+                </select>
               </div>
             </div>
 
@@ -299,15 +335,23 @@
         </div>
       </div>
 
-      <!-- NEW: ENROLLED FACULTY DIRECTORY (SEARCH, EDIT/UPDATE & DELETE) -->
+      <!-- ENROLLED FACULTY DIRECTORY (FILTER MALE/FEMALE, SEARCH, EDIT/UPDATE & DELETE) -->
       <div class="pt-6 border-t border-slate-200">
         <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
           <div>
-            <h3 class="text-lg font-extrabold text-slate-900">📋 Enrolled Faculty Directory (Edit / Update / Delete)</h3>
-            <p class="text-xs text-slate-500">Manage registered CPGHS faculty records locally and sync changes to Google Sheets.</p>
+            <h3 class="text-lg font-extrabold text-slate-900">📋 Enrolled Faculty Directory (Filter Male/Female • Edit / Delete)</h3>
+            <p class="text-xs text-slate-500">Filter by Male (Sir) or Female (Ma'am), manage records locally, and sync changes to Google Sheets.</p>
           </div>
-          <input type="text" id="facultySearchInput" oninput="renderEnrolledFacultyTable()" placeholder="🔍 Search name, ID, or department..."
-            class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm min-w-[240px] bg-white focus:ring-2 focus:ring-blue-800 focus:outline-none" />
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="facultySexFilter" onchange="renderEnrolledFacultyTable()"
+              class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-950 bg-amber-50 focus:ring-2 focus:ring-blue-800 focus:outline-none">
+              <option value="ALL">👥 All Faculty (Sir & Ma'am)</option>
+              <option value="Male">👨 Male Teachers (Sir)</option>
+              <option value="Female">👩 Female Teachers (Ma'am)</option>
+            </select>
+            <input type="text" id="facultySearchInput" oninput="renderEnrolledFacultyTable()" placeholder="🔍 Search name, ID, or department..."
+              class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm min-w-[230px] bg-white focus:ring-2 focus:ring-blue-800 focus:outline-none" />
+          </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
@@ -315,6 +359,7 @@
             <thead class="bg-blue-950 text-white uppercase text-[11px] tracking-wider">
               <tr>
                 <th class="py-3 px-3.5">Faculty</th>
+                <th class="py-3 px-3.5">Sex / Honorific</th>
                 <th class="py-3 px-3.5">ID</th>
                 <th class="py-3 px-3.5">Position & Dept</th>
                 <th class="py-3 px-3.5">Official Schedule</th>
@@ -324,7 +369,7 @@
             </thead>
             <tbody id="enrolledFacultyTbody" class="divide-y divide-slate-200">
               <tr>
-                <td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No enrolled faculty members yet.</td>
+                <td colspan="7" class="py-6 text-center text-slate-400 italic text-xs">No enrolled faculty members yet.</td>
               </tr>
             </tbody>
           </table>
@@ -395,7 +440,7 @@
     // =========================================================================
     // CONFIGURATION
     // =========================================================================
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVWQy1yweRnXVH4pyO0XAeFcwMSaj9tuf3r9Ir59LphEp4VA1J2_Kz9wQVVmbvsxIBkQ/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyuqkogtd0FUDNshC4O2H-JaiNbBA0HHb6LYAHUY4c6QUK_OlXBYSOe7g5vR9Dnqh0/exec";
     // Default Admin Password: "admin1234"
     const ADMIN_SHA256_HASH = "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270";
     const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
@@ -412,9 +457,255 @@
     let capturedDescriptor = null;
     let isAdminUnlocked = false;
     let pendingAdminTab = null;
+    let kioskPopupTimer = null;
+    let lastMismatchAlertAt = 0;
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(err => console.log("SW error:", err));
+    }
+
+    // =========================================================================
+    // SHIP / TRAIN / TERMINAL STATION PA CHIME ENGINE (100% OFFLINE WEB AUDIO)
+    // =========================================================================
+    let paChimeEnabled = true;
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      if (!sharedAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function togglePAChime() {
+      paChimeEnabled = !paChimeEnabled;
+      const btn = document.getElementById("btnPAChime");
+      if (paChimeEnabled) {
+        btn.textContent = "🔔 PA Chime: ON";
+        btn.className = "bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 px-3 py-2.5 rounded-xl text-xs font-extrabold transition";
+        playStationChime("success");
+      } else {
+        btn.textContent = "🔕 PA Chime: OFF";
+        btn.className = "bg-white/5 hover:bg-white/15 text-slate-400 border border-white/15 px-3 py-2.5 rounded-xl text-xs font-extrabold transition";
+      }
+    }
+
+    /**
+     * Synthesizes a warm, resonant Ship / Railway / Airport Terminal PA chime
+     * and returns the duration (ms) before the announcer voice begins.
+     */
+    function playStationChime(toneType = "success") {
+      if (!paChimeEnabled) return 0;
+      const ctx = getAudioContext();
+      if (!ctx) return 0;
+
+      const now = ctx.currentTime + 0.03;
+
+      // Helper to strike a warm metallic/bell PA chime note with soft harmonic overtone
+      function strikeBellNote(freq, startTime, duration, volume = 0.22) {
+        const fundamental = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        const overtoneGain = ctx.createGain();
+
+        fundamental.type = "sine";
+        fundamental.frequency.setValueAtTime(freq, startTime);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+        // Smooth station PA bell attack and resonant tail
+        gainNode.gain.setValueAtTime(0.0001, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(volume, startTime + 0.025);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        overtoneGain.gain.setValueAtTime(0.0001, startTime);
+        overtoneGain.gain.exponentialRampToValueAtTime(volume * 0.22, startTime + 0.015);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.55);
+
+        fundamental.connect(gainNode);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        fundamental.start(startTime);
+        overtone.start(startTime);
+        fundamental.stop(startTime + duration + 0.05);
+        overtone.stop(startTime + duration + 0.05);
+      }
+
+      if (toneType === "info") {
+        // 2-Note Terminal Gate / QR Accepted Chime (E5 -> G#5)
+        strikeBellNote(659.25, now, 0.55, 0.20);
+        strikeBellNote(830.61, now + 0.24, 0.75, 0.22);
+        return 620;
+      } else if (toneType === "caution") {
+        // 2-Pulse Railway / Vessel Caution Chime (A4 -> F4)
+        strikeBellNote(440.00, now, 0.50, 0.22);
+        strikeBellNote(349.23, now + 0.26, 0.70, 0.22);
+        return 650;
+      } else if (toneType === "error") {
+        // Descending Station Alert Gong (G4 -> D4 -> G3)
+        strikeBellNote(392.00, now, 0.45, 0.22);
+        strikeBellNote(293.66, now + 0.24, 0.55, 0.22);
+        strikeBellNote(196.00, now + 0.48, 0.80, 0.20);
+        return 820;
+      } else {
+        // Classic 4-Note Ship / Train Terminal Welcome Chime (C5 -> E5 -> G5 -> C6)
+        strikeBellNote(523.25, now, 0.65, 0.20);
+        strikeBellNote(659.25, now + 0.22, 0.65, 0.20);
+        strikeBellNote(783.99, now + 0.44, 0.70, 0.21);
+        strikeBellNote(1046.50, now + 0.68, 1.15, 0.24);
+        return 980;
+      }
+    }
+
+    // =========================================================================
+    // HONORIFIC HELPER: "Sir" FOR MALE, "Ma'am" FOR FEMALE
+    // =========================================================================
+    function getNormalizedSex(teacher) {
+      if (!teacher) return "Male";
+      const s = String(teacher.sex || "").trim().toLowerCase();
+      if (s === "female" || s === "f" || s === "babae" || s === "ma'am" || s === "maam") return "Female";
+      if (s === "male" || s === "m" || s === "lalaki" || s === "sir") return "Male";
+      return "Male";
+    }
+
+    function getHonorific(teacher) {
+      return getNormalizedSex(teacher) === "Female" ? "Ma'am" : "Sir";
+    }
+
+    // =========================================================================
+    // CENTERED KIOSK POP-UP & CAUTION MODAL HELPER
+    // =========================================================================
+    function showKioskPopup({ type = "success", badge = "", title = "", message = "", timeText = "", autoCloseMs = 4200 }) {
+      const modal = document.getElementById("kioskPopupModal");
+      const card = document.getElementById("kioskPopupCard");
+      const iconEl = document.getElementById("kioskPopupIcon");
+      const badgeEl = document.getElementById("kioskPopupBadge");
+      const titleEl = document.getElementById("kioskPopupTitle");
+      const msgEl = document.getElementById("kioskPopupMessage");
+      const timeBox = document.getElementById("kioskPopupTimeBox");
+
+      if (kioskPopupTimer) {
+        clearTimeout(kioskPopupTimer);
+        kioskPopupTimer = null;
+      }
+
+      if (type === "caution" || type === "warning") {
+        card.className = "bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-amber-500 text-center transform transition-all";
+        iconEl.className = "w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl shadow-inner";
+        iconEl.textContent = "⚠️";
+        badgeEl.className = "inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 mb-2";
+        badgeEl.textContent = badge || "PAALALA / CAUTION";
+      } else if (type === "error") {
+        card.className = "bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-rose-500 text-center transform transition-all";
+        iconEl.className = "w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-3xl shadow-inner";
+        iconEl.textContent = "⛔";
+        badgeEl.className = "inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 mb-2";
+        badgeEl.textContent = badge || "PAUMANHIN / HINDI PINAHIHINTULUTAN";
+      } else if (type === "info") {
+        card.className = "bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-blue-800 text-center transform transition-all";
+        iconEl.className = "w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-100 text-blue-900 flex items-center justify-center text-3xl shadow-inner";
+        iconEl.textContent = "🪪";
+        badgeEl.className = "inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-100 text-blue-900 mb-2";
+        badgeEl.textContent = badge || "HAKBANG 1: QR VERIFIED";
+      } else {
+        card.className = "bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-emerald-500 text-center transform transition-all";
+        iconEl.className = "w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl shadow-inner";
+        iconEl.textContent = "✅";
+        badgeEl.className = "inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-2";
+        badgeEl.textContent = badge || "MATAGUMPAY NA PAGPAPATUNAY";
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (timeText) {
+        timeBox.textContent = timeText;
+        timeBox.classList.remove("hidden");
+      } else {
+        timeBox.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (autoCloseMs > 0) {
+        kioskPopupTimer = setTimeout(() => {
+          closeKioskPopup();
+        }, autoCloseMs);
+      }
+    }
+
+    function closeKioskPopup() {
+      const modal = document.getElementById("kioskPopupModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (kioskPopupTimer) {
+        clearTimeout(kioskPopupTimer);
+        kioskPopupTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // POLITE, SOFT-SPOKEN & MOTIVATING TAGALOG MALE PA VOICE ENGINE
+    // =========================================================================
+    let selectedTagalogMaleVoice = null;
+    let voiceQueueTimer = null;
+
+    function loadTagalogMaleVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+
+      selectedTagalogMaleVoice =
+        voices.find(v => /fil|tl/i.test(v.lang) && /angelo|male|lalaki|man|boy/i.test(v.name)) ||
+        voices.find(v => /fil|tl/i.test(v.lang)) ||
+        voices.find(v => /en/i.test(v.lang) && /guy|andrew|christopher|daniel|david|james|mark|male/i.test(v.name)) ||
+        null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadTagalogMaleVoice();
+      window.speechSynthesis.onvoiceschanged = loadTagalogMaleVoice;
+    }
+
+    /**
+     * Plays the Ship/Train/Terminal PA chime (if chimeType is given),
+     * then speaks the calm, polite Tagalog male PA announcement.
+     */
+    function speakConfirmation(message, isTagalog = true, chimeType = null) {
+      if (voiceQueueTimer) {
+        clearTimeout(voiceQueueTimer);
+        voiceQueueTimer = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      const delayMs = chimeType ? playStationChime(chimeType) : 0;
+
+      if (!("speechSynthesis" in window)) return;
+      voiceQueueTimer = setTimeout(() => {
+        if (!selectedTagalogMaleVoice) loadTagalogMaleVoice();
+        const utterance = new SpeechSynthesisUtterance(message);
+        if (isTagalog) {
+          utterance.lang = "fil-PH";
+          if (selectedTagalogMaleVoice) {
+            utterance.voice = selectedTagalogMaleVoice;
+          }
+        }
+        // Calm, dignified, warm station/ship PA announcer cadence
+        utterance.rate = 0.91;
+        utterance.pitch = 0.86;
+        utterance.volume = 0.96;
+        window.speechSynthesis.speak(utterance);
+      }, delayMs);
     }
 
     // =========================================================================
@@ -604,11 +895,11 @@
         document.getElementById("tab-dtr").textContent = "📄 CSC Form 48 DTR";
         const tabToOpen = pendingAdminTab;
         closeAdminModal();
-        speakConfirmation("Admin access granted.");
+        speakConfirmation("Binuksan na po ang admin panel.", true, "info");
         if (tabToOpen) switchTab(tabToOpen);
       } else {
         document.getElementById("adminErrorMsg").classList.remove("hidden");
-        speakConfirmation("Incorrect admin password.");
+        speakConfirmation("Paumanhin po, mali ang admin password.", true, "error");
       }
     }
 
@@ -618,7 +909,7 @@
       document.getElementById("tab-register").textContent = "🔒 Faculty Enrollment & QR";
       document.getElementById("tab-dtr").textContent = "🔒 CSC Form 48 DTR";
       switchTab("kiosk");
-      speakConfirmation("Admin mode locked.");
+      speakConfirmation("Naka-lock na po ang admin mode.", true, "info");
     }
 
     // =========================================================================
@@ -629,6 +920,9 @@
       updateClock();
       setInterval(updateClock, 1000);
       document.getElementById("dtrMonthInput").value = new Date().toISOString().slice(0, 7);
+
+      // Unlock Web Audio on first user touch/click anywhere on kiosk
+      document.body.addEventListener("pointerdown", () => getAudioContext(), { once: true });
 
       await initLocalDB();
       await loadTeachersFromLocalDB();
@@ -734,16 +1028,6 @@
       }
     }
 
-    function speakConfirmation(message) {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(message);
-        utterance.rate = 1.0;
-        utterance.pitch = 1.05;
-        window.speechSynthesis.speak(utterance);
-      }
-    }
-
     async function loadFaceModels() {
       try {
         await Promise.all([
@@ -812,6 +1096,9 @@
             const existingLocal = localMap.get(t.teacherId);
             if (existingLocal && existingLocal.synced === false) continue;
             t.synced = true;
+            if (!t.sex && existingLocal && existingLocal.sex) {
+              t.sex = existingLocal.sex;
+            }
             if (existingLocal && existingLocal.photoBase64) {
               t.photoBase64 = existingLocal.photoBase64;
             }
@@ -834,7 +1121,8 @@
       qrSelect.innerHTML = `<option value="">-- Select Registered Faculty --</option>`;
 
       registeredTeachers.forEach(t => {
-        const opt = `<option value="${t.teacherId}">${t.fullName} (${t.department})</option>`;
+        const honorific = getHonorific(t);
+        const opt = `<option value="${t.teacherId}">${honorific} ${t.fullName} (${t.department})</option>`;
         dtrSelect.innerHTML += opt;
         qrSelect.innerHTML += opt;
       });
@@ -844,7 +1132,7 @@
     }
 
     // =========================================================================
-    // 5. DUAL-FACTOR QR + FACE SCAN LOOP
+    // 5. DUAL-FACTOR QR + FACE SCAN LOOP (TERMINAL PA CHIME + TAGALOG VOICE)
     // =========================================================================
     function startCombinedQRAndFaceLoop() {
       const video = document.getElementById("kioskVideo");
@@ -872,11 +1160,22 @@
           if (foundTeacher && (!qrTargetTeacher || qrTargetTeacher.teacherId !== foundTeacher.teacherId)) {
             qrTargetTeacher = foundTeacher;
             verifiedTeacher = null;
+            const honorific = getHonorific(foundTeacher);
+
             document.getElementById("step1Badge").className = "p-2.5 rounded-xl bg-emerald-600 text-white border border-emerald-700 shadow-sm";
             document.getElementById("step2Badge").className = "p-2.5 rounded-xl bg-blue-950 text-amber-400 border border-blue-900 animate-pulse";
-            document.getElementById("detectedTeacherLabel").textContent = `🪪 QR Verified: ${foundTeacher.fullName}`;
-            document.getElementById("detectedDeptLabel").textContent = "Step 2: Look directly at the camera to verify your face...";
-            speakConfirmation(`QR badge accepted for ${foundTeacher.firstName}. Please look at the camera.`);
+            document.getElementById("detectedTeacherLabel").textContent = `🪪 QR Verified: ${honorific} ${foundTeacher.fullName}`;
+            document.getElementById("detectedDeptLabel").textContent = `Hakbang 2: Tumingin nang direkta sa kamera, ${honorific} ${foundTeacher.firstName}...`;
+
+            const qrMsg = `Atensyon po. Tinanggap na ang QR badge ni ${honorific} ${foundTeacher.firstName}. Mangyaring tumingin nang direkta sa kamera para sa pagpapatunay ng mukha.`;
+            showKioskPopup({
+              type: "info",
+              badge: "HAKBANG 1: TINANGGAP ANG QR BADGE",
+              title: `${honorific} ${foundTeacher.fullName}`,
+              message: qrMsg,
+              autoCloseMs: 3200
+            });
+            speakConfirmation(qrMsg, true, "info");
           }
         }
 
@@ -888,6 +1187,7 @@
           if (detection) {
             const resized = faceapi.resizeResults(detection, displaySize);
             const distance = faceapi.euclideanDistance(detection.descriptor, new Float32Array(qrTargetTeacher.faceDescriptor));
+            const honorific = getHonorific(qrTargetTeacher);
 
             if (distance < 0.52) {
               verifiedTeacher = qrTargetTeacher;
@@ -896,14 +1196,28 @@
               const autoLabel = pstNow.dayPeriod === "AM" ? "TIME-IN (A.M.)" : "TIME-OUT (P.M.)";
 
               document.getElementById("step2Badge").className = "p-2.5 rounded-xl bg-emerald-600 text-white border border-emerald-700 shadow-sm";
-              document.getElementById("detectedTeacherLabel").textContent = `✅ VERIFIED: ${verifiedTeacher.fullName}`;
+              document.getElementById("detectedTeacherLabel").textContent = `✅ VERIFIED: ${honorific} ${verifiedTeacher.fullName}`;
               document.getElementById("detectedDeptLabel").textContent = `⚡ Auto-logging ${autoLabel} at ${pstNow.timeStr} PST...`;
-              new faceapi.draw.DrawBox(resized.detection.box, { label: `VERIFIED: ${verifiedTeacher.fullName}`, boxColor: "#10b981" }).draw(overlayCanvas);
+              new faceapi.draw.DrawBox(resized.detection.box, { label: `VERIFIED: ${honorific} ${verifiedTeacher.fullName}`, boxColor: "#10b981" }).draw(overlayCanvas);
 
               await submitAttendance(autoScanType, true);
             } else {
-              new faceapi.draw.DrawBox(resized.detection.box, { label: "Face Mismatch!", boxColor: "#ef4444" }).draw(overlayCanvas);
-              document.getElementById("detectedDeptLabel").textContent = "⚠️ Face does not match the scanned CPGHS QR badge!";
+              new faceapi.draw.DrawBox(resized.detection.box, { label: "Hindi Tugma ang Mukha!", boxColor: "#ef4444" }).draw(overlayCanvas);
+              document.getElementById("detectedDeptLabel").textContent = `⚠️ Paalala: Hindi tumugma ang mukha sa QR badge ni ${honorific} ${qrTargetTeacher.firstName}!`;
+
+              const nowMs = Date.now();
+              if (nowMs - lastMismatchAlertAt > 5500) {
+                lastMismatchAlertAt = nowMs;
+                const mismatchMsg = `Paalala po. Hindi tumugma ang iyong mukha sa na-scan na QR badge ni ${honorific} ${qrTargetTeacher.firstName}. Mangyaring humarap nang maayos sa kamera.`;
+                showKioskPopup({
+                  type: "caution",
+                  badge: "PAALALA • HINDI TUGMA ANG MUKHA",
+                  title: "Hindi Tugma ang Pagkakakilanlan",
+                  message: mismatchMsg,
+                  autoCloseMs: 3600
+                });
+                speakConfirmation(mismatchMsg, true, "caution");
+              }
             }
           }
         }
@@ -920,7 +1234,7 @@
     }
 
     // =========================================================================
-    // 6. ATTENDANCE LOGGING
+    // 6. ATTENDANCE LOGGING (SHIP/TRAIN PA CHIME + TAGALOG VOICE + POP-UP)
     // =========================================================================
     let isSubmittingAttendance = false;
 
@@ -928,31 +1242,58 @@
       if (isSubmittingAttendance) return;
 
       if (!qrTargetTeacher || !verifiedTeacher || qrTargetTeacher.teacherId !== verifiedTeacher.teacherId) {
-        speakConfirmation("Please scan your QR badge and verify your face first.");
+        const cautionMsg = "Paalala po, Sir o Ma'am. Mangyaring i-scan muna ang iyong QR badge at ipasuri ang iyong mukha sa kamera.";
+        speakConfirmation(cautionMsg, true, "caution");
         if (!isAutoTriggered) {
-          alert("Dual-factor verification incomplete! Both QR Badge scan and Face scan must match.");
+          showKioskPopup({
+            type: "caution",
+            badge: "PAALALA • KULANG ANG PAGPAPATUNAY",
+            title: "I-scan Muna ang QR at Mukha",
+            message: cautionMsg,
+            autoCloseMs: 4000
+          });
         }
         return;
       }
 
+      const teacher = verifiedTeacher;
+      const honorific = getHonorific(teacher);
       const now = new Date();
       const pst = getPhilippineTimeParts(now);
 
       if (scanType === "AM_ARRIVAL" && pst.dayPeriod !== "AM") {
-        speakConfirmation("Time-In is only allowed during A.M. hours.");
-        setStatus(`⛔ Time-In (A.M.) is only allowed from 12:00 AM to 11:59 AM PST. Current PST: ${pst.timeStr}.`, "bg-rose-50 border-rose-600 text-rose-900");
+        const errMsg = `Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng Pagpasok (A.M.) ay pinahihintulutan lamang mula 12:00 AM hanggang 11:59 AM PST. Kasalukuyang oras: ${pst.timeStr}.`;
+        speakConfirmation(`Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng pagpasok ay para lamang sa oras ng umaga.`, true, "error");
+        setStatus(`⛔ ${errMsg}`, "bg-rose-50 border-rose-600 text-rose-900");
+        showKioskPopup({
+          type: "error",
+          badge: "PAUMANHIN • MALING ORAS NG PAG-SCAN",
+          title: `Para Lamang sa Umaga (${honorific} ${teacher.firstName})`,
+          message: errMsg,
+          timeText: `Kasalukuyang Oras: ${pst.timeStr} PST`,
+          autoCloseMs: 4500
+        });
         return;
       }
       if (scanType === "PM_DEPARTURE" && pst.dayPeriod !== "PM") {
-        speakConfirmation("Time-Out is only allowed during P.M. hours.");
-        setStatus(`⛔ Time-Out (P.M.) is only allowed from 12:00 PM to 11:59 PM PST. Current PST: ${pst.timeStr}.`, "bg-rose-50 border-rose-600 text-rose-900");
+        const errMsg = `Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng Pag-uwi (P.M.) ay pinahihintulutan lamang mula 12:00 PM hanggang 11:59 PM PST. Kasalukuyang oras: ${pst.timeStr}.`;
+        speakConfirmation(`Paumanhin po, ${honorific} ${teacher.firstName}. Ang pagtatala ng pag-uwi ay para lamang sa oras ng hapon.`, true, "error");
+        setStatus(`⛔ ${errMsg}`, "bg-rose-50 border-rose-600 text-rose-900");
+        showKioskPopup({
+          type: "error",
+          badge: "PAUMANHIN • MALING ORAS NG PAG-SCAN",
+          title: `Para Lamang sa Hapon (${honorific} ${teacher.firstName})`,
+          message: errMsg,
+          timeText: `Kasalukuyang Oras: ${pst.timeStr} PST`,
+          autoCloseMs: 4500
+        });
         return;
       }
 
       isSubmittingAttendance = true;
       try {
-        const teacher = verifiedTeacher;
-        const actionLabel = scanType === "AM_ARRIVAL" ? "Morning Time-In (A.M.)" : "Afternoon Time-Out (P.M.)";
+        const actionLabelTagalog = scanType === "AM_ARRIVAL" ? "Pagpasok sa Umaga (A.M.)" : "Pag-uwi sa Hapon (P.M.)";
+        const actionLabelEng = scanType === "AM_ARRIVAL" ? "Morning Time-In (A.M.)" : "Afternoon Time-Out (P.M.)";
         const dateStr = pst.dateStr;
         const monthYear = pst.monthYear;
         const dayNum = pst.dayNum;
@@ -962,8 +1303,17 @@
         const existingLogs = await dbGetAll("logs");
         const dup = existingLogs.find(l => l.teacherId === teacher.teacherId && l.dateStr === dateStr && l.scanType === scanType);
         if (dup) {
-          speakConfirmation(`Notice. ${teacher.firstName}, you have already logged your ${actionLabel} today at ${dup.timeStr}.`);
-          setStatus(`⚠️ ${teacher.fullName} already logged ${actionLabel} today at ${dup.timeStr}.`, "bg-amber-50 border-amber-500 text-amber-900");
+          const dupMsg = `Paalala po, ${honorific} ${teacher.firstName}. Naitala na po ang iyong ${actionLabelTagalog} ngayong araw sa ganap na ${dup.timeStr}. Maraming salamat po.`;
+          speakConfirmation(dupMsg, true, "caution");
+          setStatus(`⚠️ ${honorific} ${teacher.fullName} — ${dupMsg}`, "bg-amber-50 border-amber-500 text-amber-900");
+          showKioskPopup({
+            type: "caution",
+            badge: "PAALALA • NAITALA NA NGAYONG ARAW",
+            title: `${honorific} ${teacher.fullName}`,
+            message: dupMsg,
+            timeText: `Unang Naitala: ${dup.timeStr} PST`,
+            autoCloseMs: 4500
+          });
           resetKioskScan();
           return;
         }
@@ -987,8 +1337,24 @@
         await loadRecentLogsFromLocalDB();
         await refreshPendingSyncCounter();
 
-        speakConfirmation(`${actionLabel} recorded for ${teacher.firstName} ${teacher.lastName} at ${timeStr}. Thank you!`);
-        setStatus(`✅ ${actionLabel} saved locally at ${timeStr}${navigator.onLine ? " — syncing to Google Sheets..." : " (Offline Vault)"}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
+        const motivation = scanType === "AM_ARRIVAL"
+          ? `Maraming salamat at pagpalain ang iyong makabuluhang pagtuturo ngayong araw, ${honorific} ${teacher.firstName}!`
+          : `Maraming salamat sa iyong dedikasyon at serbisyo ngayong araw, ${honorific} ${teacher.firstName}. Mag-ingat po sa pag-uwi!`;
+
+        const successVoice = `Magandang araw, ${honorific} ${teacher.firstName}! Matagumpay na naitala ang iyong ${actionLabelTagalog} sa ganap na ${timeStr}. ${motivation}`;
+        speakConfirmation(successVoice, true, "success");
+
+        setStatus(`✅ ${actionLabelEng} saved locally for ${honorific} ${teacher.fullName} at ${timeStr}${navigator.onLine ? " — syncing to Google Sheets..." : " (Offline Vault)"}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
+
+        showKioskPopup({
+          type: "success",
+          badge: `MATAGUMPAY NA ${actionLabelTagalog.toUpperCase()}`,
+          title: `${honorific} ${teacher.fullName}`,
+          message: `Matagumpay na naitala ang iyong ${actionLabelTagalog}. ${motivation}`,
+          timeText: `${dateStr} • ${timeStr} PST`,
+          autoCloseMs: 4800
+        });
+
         resetKioskScan();
 
         if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
@@ -1065,6 +1431,7 @@
       document.getElementById("regLast").value = teacher.lastName || "";
       document.getElementById("regFirst").value = teacher.firstName || "";
       document.getElementById("regMiddle").value = teacher.middleName || "";
+      document.getElementById("regSex").value = getNormalizedSex(teacher);
       document.getElementById("regPosition").value = teacher.position || "";
       document.getElementById("regDept").value = teacher.department || "";
 
@@ -1090,7 +1457,8 @@
       statusEl.textContent = "✅ Existing biometric data loaded. Capture a new photo only if you want to update their face.";
       statusEl.className = "text-xs text-blue-800 font-bold mt-2 text-center";
 
-      document.getElementById("formModeTitle").textContent = `✏️ Editing Faculty: ${teacher.fullName} (${teacher.teacherId})`;
+      const honorific = getHonorific(teacher);
+      document.getElementById("formModeTitle").textContent = `✏️ Editing Faculty: ${honorific} ${teacher.fullName} (${teacher.teacherId})`;
       document.getElementById("formModeSubtitle").textContent = "Modify any details or schedule below, then click Save Updated Faculty Record.";
       document.getElementById("btnSaveTeacher").textContent = "💾 Save Updated Faculty Record";
       document.getElementById("btnCancelEdit").classList.remove("hidden");
@@ -1144,6 +1512,7 @@
       const lastName = document.getElementById("regLast").value.trim().toUpperCase();
       const firstName = document.getElementById("regFirst").value.trim().toUpperCase();
       const middleName = document.getElementById("regMiddle").value.trim().toUpperCase();
+      const sex = document.getElementById("regSex").value || "Male";
       const existingTeacher = isEditing ? registeredTeachers.find(t => t.teacherId === editingId) : null;
       const teacherId = isEditing ? editingId : ("CPGHS-" + new Date().getTime().toString().slice(-6));
 
@@ -1152,6 +1521,7 @@
         lastName: lastName,
         firstName: firstName,
         middleName: middleName,
+        sex: sex,
         fullName: `${firstName} ${middleName ? middleName.charAt(0) + '.' : ''} ${lastName}`.replace(/\s+/g, ' '),
         position: document.getElementById("regPosition").value.trim(),
         department: document.getElementById("regDept").value.trim(),
@@ -1168,11 +1538,18 @@
       await loadTeachersFromLocalDB();
       await refreshPendingSyncCounter();
 
+      const honorific = getHonorific(teacherRecord);
       const msg = isEditing
-        ? `${teacherRecord.fullName} updated successfully!`
-        : `${teacherRecord.fullName} enrolled successfully!`;
+        ? `${honorific} ${teacherRecord.fullName} updated successfully!`
+        : `${honorific} ${teacherRecord.fullName} enrolled successfully!`;
 
-      speakConfirmation(isEditing ? `Faculty record updated for ${firstName}.` : `Faculty member ${firstName} registered. QR badge ready.`);
+      speakConfirmation(
+        isEditing
+          ? `Matagumpay na na-update ang tala ni ${honorific} ${firstName}.`
+          : `Matagumpay na nairehistro si ${honorific} ${firstName}. Handa na ang QR badge.`,
+        true,
+        "success"
+      );
       alert(`${msg}${navigator.onLine ? "" : " (Saved in Offline Vault)"}`);
 
       cancelEditFaculty();
@@ -1189,16 +1566,17 @@
       const teacher = registeredTeachers.find(t => t.teacherId === teacherId);
       if (!teacher) return;
 
+      const honorific = getHonorific(teacher);
       const confirmed = confirm(
         `Delete enrolled faculty member:\n\n` +
-        `${teacher.fullName} (${teacher.teacherId})\n` +
+        `${honorific} ${teacher.fullName} (${teacher.teacherId})\n` +
         `${teacher.position} - ${teacher.department}\n\n` +
         `This removes them from the scanner and queues deletion in Google Sheets. Continue?`
       );
       if (!confirmed) return;
 
       const alsoDeleteLogs = confirm(
-        `Do you also want to delete ${teacher.fullName}'s attendance logs?\n\n` +
+        `Do you also want to delete ${honorific} ${teacher.fullName}'s attendance logs?\n\n` +
         `• Click OK to delete BOTH the profile and attendance logs.\n` +
         `• Click Cancel to delete ONLY the faculty profile (keep historical DTR logs).`
       );
@@ -1231,8 +1609,8 @@
       await loadTeachersFromLocalDB();
       await refreshPendingSyncCounter();
 
-      speakConfirmation(`Faculty record deleted.`);
-      setStatus(`🗑️ Removed ${teacher.fullName}${navigator.onLine ? " — syncing deletion to Google Sheets..." : " (Queued in Offline Vault)"}`, "bg-amber-50 border-amber-500 text-amber-900");
+      speakConfirmation(`Matagumpay na nabura ang tala ni ${honorific} ${teacher.firstName}.`, true, "caution");
+      setStatus(`🗑️ Removed ${honorific} ${teacher.fullName}${navigator.onLine ? " — syncing deletion to Google Sheets..." : " (Queued in Offline Vault)"}`, "bg-amber-50 border-amber-500 text-amber-900");
 
       if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
         await syncOfflineDataNow();
@@ -1242,24 +1620,34 @@
     function renderEnrolledFacultyTable() {
       const tbody = document.getElementById("enrolledFacultyTbody");
       const query = (document.getElementById("facultySearchInput").value || "").trim().toLowerCase();
+      const sexFilter = document.getElementById("facultySexFilter").value || "ALL";
 
       const filtered = registeredTeachers.filter(t => {
+        const normalizedSex = getNormalizedSex(t);
+        if (sexFilter !== "ALL" && normalizedSex !== sexFilter) return false;
         if (!query) return true;
         return (
           (t.fullName || "").toLowerCase().includes(query) ||
           (t.teacherId || "").toLowerCase().includes(query) ||
           (t.department || "").toLowerCase().includes(query) ||
-          (t.position || "").toLowerCase().includes(query)
+          (t.position || "").toLowerCase().includes(query) ||
+          getHonorific(t).toLowerCase().includes(query)
         );
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No matching enrolled faculty members found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic text-xs">No matching enrolled faculty members found.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(t => {
         const photoSrc = t.photoBase64 || (t.photoUrl && !String(t.photoUrl).startsWith("DRIVE_UPLOAD_SKIPPED") ? t.photoUrl : "cpghs-logo.png");
+        const normalizedSex = getNormalizedSex(t);
+        const honorific = getHonorific(t);
+        const sexBadge = normalizedSex === "Female"
+          ? `<span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-pink-100 text-pink-800">👩 Female (Ma'am)</span>`
+          : `<span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-blue-100 text-blue-900">👨 Male (Sir)</span>`;
+
         const syncBadge = t.synced
           ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">☁️ Synced</span>`
           : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">💾 Local</span>`;
@@ -1269,9 +1657,10 @@
             <td class="py-2.5 px-3.5">
               <div class="flex items-center gap-2.5">
                 <img src="${photoSrc}" onerror="this.src='cpghs-logo.png'" class="w-9 h-9 rounded-full object-cover border border-slate-300 bg-slate-100" />
-                <span class="font-extrabold text-slate-900">${t.fullName}</span>
+                <span class="font-extrabold text-slate-900">${honorific} ${t.fullName}</span>
               </div>
             </td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap">${sexBadge}</td>
             <td class="py-2.5 px-3.5 font-mono text-xs text-blue-950 font-bold">${t.teacherId}</td>
             <td class="py-2.5 px-3.5 text-xs">
               <div class="font-bold text-slate-800">${t.position || "-"}</div>
@@ -1303,9 +1692,10 @@
       const teacher = registeredTeachers.find(t => t.teacherId === teacherId);
       if (!teacher) { card.classList.add("hidden"); return; }
 
+      const honorific = getHonorific(teacher);
       container.innerHTML = "";
       new QRCode(container, { text: teacher.teacherId, width: 170, height: 170, colorDark: "#0a1445", colorLight: "#ffffff" });
-      document.getElementById("qrCardName").textContent = teacher.fullName;
+      document.getElementById("qrCardName").textContent = `${honorific} ${teacher.fullName}`;
       document.getElementById("qrCardDept").textContent = `${teacher.position} • ${teacher.department}`;
       document.getElementById("qrCardId").textContent = teacher.teacherId;
       card.classList.remove("hidden");
