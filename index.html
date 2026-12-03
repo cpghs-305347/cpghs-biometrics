@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CPGHS Torch-ID | Carlos P. Garcia High School Offline-Ready Biometric DTR</title>
+  <title>CPGHS Smart QR - Face Scan Biometrics | Carlos P. Garcia High School Offline-Ready Biometric DTR</title>
   <link rel="icon" type="image/png" href="cpghs-logo.png" />
   <link rel="apple-touch-icon" href="cpghs-logo.png" />
   <link rel="manifest" href="manifest.json" />
@@ -21,20 +21,20 @@
 </head>
 <body>
 
-  <!-- BRANDED SCHOOL HEADER: CARLOS P. GARCIA HIGH SCHOOL (CPGHS TORCH-ID) -->
+  <!-- BRANDED SCHOOL HEADER: CARLOS P. GARCIA HIGH SCHOOL -->
   <header class="cpghs-header text-white sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center gap-3.5">
         <img src="cpghs-logo.png" alt="Carlos P. Garcia High School Seal" class="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-full bg-white p-0.5 logo-glow" />
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded bg-amber-400 text-slate-950">Est. 1972 • Quezon City</span>
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded bg-amber-400 text-slate-950">School ID: 305347 • Quezon City</span>
             <span id="networkBadge" class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500 text-white">
               ● ONLINE
             </span>
           </div>
           <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">
-            CPGHS <span class="text-amber-400">TORCH-ID</span>
+            CPGHS <span class="text-amber-400">Smart QR - Face Scan Biometrics</span>
           </h1>
           <p class="text-xs sm:text-sm text-blue-100 font-medium">
             Carlos P. Garcia High School • Offline-First Biometric & DTR System
@@ -348,7 +348,7 @@
             <img src="cpghs-logo.png" class="w-8 h-8 bg-white rounded-full p-0.5" />
             <div class="text-left">
               <p class="text-[10px] font-extrabold text-amber-400 uppercase leading-none">Carlos P. Garcia High School</p>
-              <p class="text-[9px] text-blue-200">Quezon City • Torch-ID Faculty Pass</p>
+              <p class="text-[9px] text-blue-200">Quezon City • Smart QR - Face Scan Biometrics</p>
             </div>
           </div>
           <div class="p-4">
@@ -673,11 +673,11 @@
       const map24 = {};
       parts24.forEach(p => { map24[p.type] = p.value; });
 
-      const dayPeriod = (map.dayPeriod || "AM").toUpperCase(); // "AM" or "PM"
+      const dayPeriod = (map.dayPeriod || "AM").toUpperCase();
       const dateStr = `${map.year}-${map.month}-${map.day}`;
       const monthYear = `${map.year}-${map.month}`;
       const dayNum = parseInt(map.day, 10);
-      const timeStr = `${map.hour}:${map.minute} ${dayPeriod}`; // 12-hour AM/PM
+      const timeStr = `${map.hour}:${map.minute} ${dayPeriod}`;
       const timeWithSecStr = `${map.hour}:${map.minute}:${map.second} ${dayPeriod} PST`;
       const hour24 = map24.hour === "24" ? "00" : map24.hour;
       const time24 = `${hour24}:${map24.minute}`;
@@ -694,7 +694,7 @@
         dateStr,
         monthYear,
         dayNum,
-        dayPeriod, // "AM" -> Time-In only | "PM" -> Time-Out only
+        dayPeriod,
         timeStr,
         timeWithSecStr,
         time24,
@@ -752,7 +752,7 @@
           faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
         ]);
         const modeNote = navigator.onLine ? "Online & Offline Ready" : "Offline Local Mode Active";
-        setStatus(`✅ CPGHS Torch-ID Ready (${modeNote}).`, "bg-emerald-50 border-emerald-600 text-emerald-900");
+        setStatus(`✅ CPGHS Smart QR - Face Scan Biometrics Ready (${modeNote}).`, "bg-emerald-50 border-emerald-600 text-emerald-900");
       } catch (err) {
         setStatus("⚠️ AI models loading from cache: " + err.message, "bg-amber-50 border-amber-500 text-amber-900");
       }
@@ -810,7 +810,7 @@
           for (const t of data.teachers) {
             if (deletedSet.has(t.teacherId)) continue;
             const existingLocal = localMap.get(t.teacherId);
-            if (existingLocal && existingLocal.synced === false) continue; // Keep unsynced local edits
+            if (existingLocal && existingLocal.synced === false) continue;
             t.synced = true;
             if (existingLocal && existingLocal.photoBase64) {
               t.photoBase64 = existingLocal.photoBase64;
@@ -900,7 +900,6 @@
               document.getElementById("detectedDeptLabel").textContent = `⚡ Auto-logging ${autoLabel} at ${pstNow.timeStr} PST...`;
               new faceapi.draw.DrawBox(resized.detection.box, { label: `VERIFIED: ${verifiedTeacher.fullName}`, boxColor: "#10b981" }).draw(overlayCanvas);
 
-              // Both QR Code AND Face Scan matched -> Auto-trigger Time-In (AM) or Time-Out (PM)
               await submitAttendance(autoScanType, true);
             } else {
               new faceapi.draw.DrawBox(resized.detection.box, { label: "Face Mismatch!", boxColor: "#ef4444" }).draw(overlayCanvas);
@@ -928,7 +927,6 @@
     async function submitAttendance(scanType, isAutoTriggered = false) {
       if (isSubmittingAttendance) return;
 
-      // Require BOTH QR badge verification AND live Face verification
       if (!qrTargetTeacher || !verifiedTeacher || qrTargetTeacher.teacherId !== verifiedTeacher.teacherId) {
         speakConfirmation("Please scan your QR badge and verify your face first.");
         if (!isAutoTriggered) {
@@ -940,8 +938,6 @@
       const now = new Date();
       const pst = getPhilippineTimeParts(now);
 
-      // Enforce strict Philippine Standard Time AM / PM rules:
-      // Time-In is ONLY allowed in AM; Time-Out is ONLY allowed in PM
       if (scanType === "AM_ARRIVAL" && pst.dayPeriod !== "AM") {
         speakConfirmation("Time-In is only allowed during A.M. hours.");
         setStatus(`⛔ Time-In (A.M.) is only allowed from 12:00 AM to 11:59 AM PST. Current PST: ${pst.timeStr}.`, "bg-rose-50 border-rose-600 text-rose-900");
@@ -963,37 +959,37 @@
         const timeStr = pst.timeStr;
         const time24 = pst.time24;
 
-      const existingLogs = await dbGetAll("logs");
-      const dup = existingLogs.find(l => l.teacherId === teacher.teacherId && l.dateStr === dateStr && l.scanType === scanType);
-      if (dup) {
-        speakConfirmation(`Notice. ${teacher.firstName}, you have already logged your ${actionLabel} today at ${dup.timeStr}.`);
-        setStatus(`⚠️ ${teacher.fullName} already logged ${actionLabel} today at ${dup.timeStr}.`, "bg-amber-50 border-amber-500 text-amber-900");
+        const existingLogs = await dbGetAll("logs");
+        const dup = existingLogs.find(l => l.teacherId === teacher.teacherId && l.dateStr === dateStr && l.scanType === scanType);
+        if (dup) {
+          speakConfirmation(`Notice. ${teacher.firstName}, you have already logged your ${actionLabel} today at ${dup.timeStr}.`);
+          setStatus(`⚠️ ${teacher.fullName} already logged ${actionLabel} today at ${dup.timeStr}.`, "bg-amber-50 border-amber-500 text-amber-900");
+          resetKioskScan();
+          return;
+        }
+
+        const logRecord = {
+          logId: "LOG-" + now.getTime(),
+          teacherId: teacher.teacherId,
+          fullName: teacher.fullName,
+          dateStr: dateStr,
+          dayNum: dayNum,
+          monthYear: monthYear,
+          scanType: scanType,
+          timeStr: timeStr,
+          time24: time24,
+          recordedAtISO: now.toISOString(),
+          authMethod: "QR+FACE",
+          synced: false
+        };
+
+        await dbPut("logs", logRecord);
+        await loadRecentLogsFromLocalDB();
+        await refreshPendingSyncCounter();
+
+        speakConfirmation(`${actionLabel} recorded for ${teacher.firstName} ${teacher.lastName} at ${timeStr}. Thank you!`);
+        setStatus(`✅ ${actionLabel} saved locally at ${timeStr}${navigator.onLine ? " — syncing to Google Sheets..." : " (Offline Vault)"}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
         resetKioskScan();
-        return;
-      }
-
-      const logRecord = {
-        logId: "LOG-" + now.getTime(),
-        teacherId: teacher.teacherId,
-        fullName: teacher.fullName,
-        dateStr: dateStr,
-        dayNum: dayNum,
-        monthYear: monthYear,
-        scanType: scanType,
-        timeStr: timeStr,
-        time24: time24,
-        recordedAtISO: now.toISOString(),
-        authMethod: "QR+FACE",
-        synced: false
-      };
-
-      await dbPut("logs", logRecord);
-      await loadRecentLogsFromLocalDB();
-      await refreshPendingSyncCounter();
-
-      speakConfirmation(`${actionLabel} recorded for ${teacher.firstName} ${teacher.lastName} at ${timeStr}. Thank you!`);
-      setStatus(`✅ ${actionLabel} saved locally at ${timeStr}${navigator.onLine ? " — syncing to Google Sheets..." : " (Offline Vault)"}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
-      resetKioskScan();
 
         if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
           await syncOfflineDataNow();
@@ -1078,7 +1074,6 @@
         document.getElementById(`sched_${day}_pm`).value = (sched[day] && sched[day].pm) ? sched[day].pm : "17:00";
       });
 
-      // Keep existing biometric descriptor unless user captures a new photo
       capturedPhotoBase64 = null;
       capturedDescriptor = teacher.faceDescriptor || null;
 
@@ -1184,11 +1179,8 @@
       document.getElementById("qrTeacherSelect").value = teacherId;
       renderTeacherQRCard();
 
-        if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
-          await syncOfflineDataNow();
-        }
-      } finally {
-        setTimeout(() => { isSubmittingAttendance = false; }, 1200);
+      if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+        await syncOfflineDataNow();
       }
     }
 
@@ -1198,28 +1190,19 @@
       if (!teacher) return;
 
       const confirmed = confirm(
-        `Delete enrolled faculty member:
-
-` +
-        `${teacher.fullName} (${teacher.teacherId})
-` +
-        `${teacher.position} - ${teacher.department}
-
-` +
+        `Delete enrolled faculty member:\n\n` +
+        `${teacher.fullName} (${teacher.teacherId})\n` +
+        `${teacher.position} - ${teacher.department}\n\n` +
         `This removes them from the scanner and queues deletion in Google Sheets. Continue?`
       );
       if (!confirmed) return;
 
       const alsoDeleteLogs = confirm(
-        `Do you also want to delete ${teacher.fullName}'s attendance logs?
-
-` +
-        `• Click OK to delete BOTH the profile and attendance logs.
-` +
+        `Do you also want to delete ${teacher.fullName}'s attendance logs?\n\n` +
+        `• Click OK to delete BOTH the profile and attendance logs.\n` +
         `• Click Cancel to delete ONLY the faculty profile (keep historical DTR logs).`
       );
 
-      // 1. Remove from local IndexedDB
       await dbDelete("teachers", teacherId);
 
       if (alsoDeleteLogs) {
@@ -1232,7 +1215,6 @@
         await loadRecentLogsFromLocalDB();
       }
 
-      // 2. Queue deletion for Google Sheets sync
       await dbPut("deletedTeachers", {
         teacherId: teacherId,
         deleteLogs: alsoDeleteLogs,
@@ -1252,11 +1234,8 @@
       speakConfirmation(`Faculty record deleted.`);
       setStatus(`🗑️ Removed ${teacher.fullName}${navigator.onLine ? " — syncing deletion to Google Sheets..." : " (Queued in Offline Vault)"}`, "bg-amber-50 border-amber-500 text-amber-900");
 
-        if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
-          await syncOfflineDataNow();
-        }
-      } finally {
-        setTimeout(() => { isSubmittingAttendance = false; }, 1200);
+      if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+        await syncOfflineDataNow();
       }
     }
 
@@ -1508,7 +1487,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `CPGHS_TorchID_Offline_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `CPGHS_SmartQR_Offline_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
