@@ -1,7 +1,7 @@
 {
-  "name": "CPGHS Torch-ID Biometric DTR",
-  "short_name": "CPGHS Torch-ID",
-  "description": "Carlos P. Garcia High School Offline-First QR & Facial Recognition Daily Time Record System",
+  "name": "CPGHS Smart QR - Face Scan Biometrics",
+  "short_name": "CPGHS Smart QR",
+  "description": "Carlos P. Garcia High School (School ID: 305347) Offline-First QR & Facial Recognition Daily Time Record System",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0a1445",
