@@ -1,4 +1,4 @@
-const CACHE_NAME = "cpghs-torch-id-offline-v2";
+const CACHE_NAME = "cpghs-torch-id-offline-v4";
 
 const CORE_ASSETS = [
   "./",
@@ -43,11 +43,10 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Cache-First strategy for static/AI assets; Network-Only for Google Apps Script API
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
   if (url.includes("script.google.com") || event.request.method !== "GET") {
-    return; // Let app handle API requests & offline queuing directly
+    return;
   }
 
   event.respondWith(

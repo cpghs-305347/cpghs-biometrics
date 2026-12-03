@@ -29,7 +29,6 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded bg-amber-400 text-slate-950">Est. 1972 • Quezon City</span>
-            <!-- LIVE ONLINE / OFFLINE BADGE -->
             <span id="networkBadge" class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500 text-white">
               ● ONLINE
             </span>
@@ -70,8 +69,8 @@
           <p class="text-[11px] text-slate-500">Works 100% Offline & Online</p>
         </div>
       </div>
-      <p class="text-xs text-slate-600 mb-4">Enter the encrypted Admin Password to unlock faculty registration, QR ID generation, and DTR printing.</p>
-      <input type="password" id="adminPasswordInput" placeholder="••••••••"
+      <p class="text-xs text-slate-600 mb-4">Enter the encrypted Admin Password to unlock faculty management, QR ID generation, and DTR printing.</p>
+      <input type="password" id="adminPasswordInput" autocomplete="new-password" placeholder="•••••••••"
         onkeydown="if(event.key==='Enter') verifyAdminPassword()"
         class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-blue-800" />
       <p id="adminErrorMsg" class="text-xs text-rose-600 font-bold mb-3 hidden">❌ Invalid Admin Password. Access denied.</p>
@@ -98,7 +97,7 @@
 
   <main class="max-w-7xl mx-auto p-4 pb-12">
 
-    <!-- TAB 1: ATTENDANCE KIOSK (WORKS 100% OFFLINE & ONLINE) -->
+    <!-- TAB 1: ATTENDANCE KIOSK -->
     <section id="panel-kiosk" class="tab-panel grid lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-6 glass-card p-6">
         <div class="flex justify-between items-center mb-4">
@@ -140,26 +139,37 @@
         </div>
       </div>
 
-      <!-- TWO DTR ACTION TILES (ARRIVAL AM & DEPARTURE PM) -->
+      <!-- TWO AUTO-TRIGGERED DTR STATUS TILES (PHILIPPINE STANDARD TIME) -->
       <div class="lg:col-span-6 glass-card p-6 flex flex-col gap-5">
-        <div>
-          <h2 class="font-extrabold text-lg text-slate-900">Daily Time Record Action Tiles</h2>
-          <p class="text-xs text-slate-500">Logs instantly to device storage and auto-syncs to Google Sheets when online.</p>
+        <div class="flex flex-wrap justify-between items-start gap-2">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">Auto-Triggered DTR Log (Philippine Standard Time)</h2>
+            <p class="text-xs text-slate-500">Automatically logs <b>TIME-IN (A.M.)</b> before 12:00 PM PST and <b>TIME-OUT (P.M.)</b> from 12:00 PM PST onward once both QR + Face match.</p>
+          </div>
+          <span id="pstWindowBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-950 text-amber-400">
+            🇵🇭 PST AUTO-MODE
+          </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button id="tileArrivalAM" onclick="submitAttendance('AM_ARRIVAL')"
             class="dtr-tile border-2 border-emerald-600 bg-gradient-to-br from-emerald-50 to-teal-100/80 hover:from-emerald-600 hover:to-teal-700 p-6 text-left group shadow-sm">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-600/15 group-hover:bg-white/20 flex items-center justify-center text-2xl mb-3">🌅</div>
-            <div class="text-xl font-extrabold text-emerald-950 group-hover:text-white tracking-tight">ARRIVAL A.M.</div>
-            <div class="text-xs font-medium text-emerald-800 group-hover:text-emerald-100 mt-1">Morning Time-In • CSC Form 48 Col 2</div>
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-600/15 group-hover:bg-white/20 flex items-center justify-center text-2xl">🌅</div>
+              <span id="amWindowTag" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-700 text-white">A.M. WINDOW</span>
+            </div>
+            <div class="text-xl font-extrabold text-emerald-950 group-hover:text-white tracking-tight">TIME-IN (A.M.)</div>
+            <div class="text-xs font-medium text-emerald-800 group-hover:text-emerald-100 mt-1">12:00 AM – 11:59 AM PST • Auto-Triggered</div>
           </button>
 
           <button id="tileDeparturePM" onclick="submitAttendance('PM_DEPARTURE')"
             class="dtr-tile border-2 border-amber-500 bg-gradient-to-br from-amber-50 to-orange-100/80 hover:from-orange-600 hover:to-amber-600 p-6 text-left group shadow-sm">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 group-hover:bg-white/20 flex items-center justify-center text-2xl mb-3">🌇</div>
-            <div class="text-xl font-extrabold text-amber-950 group-hover:text-white tracking-tight">DEPARTURE P.M.</div>
-            <div class="text-xs font-medium text-amber-800 group-hover:text-amber-100 mt-1">Afternoon Time-Out • CSC Form 48 Col 5</div>
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/20 group-hover:bg-white/20 flex items-center justify-center text-2xl">🌇</div>
+              <span id="pmWindowTag" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-600 text-white">P.M. WINDOW</span>
+            </div>
+            <div class="text-xl font-extrabold text-amber-950 group-hover:text-white tracking-tight">TIME-OUT (P.M.)</div>
+            <div class="text-xs font-medium text-amber-800 group-hover:text-amber-100 mt-1">12:00 PM – 11:59 PM PST • Auto-Triggered</div>
           </button>
         </div>
 
@@ -175,16 +185,23 @@
       </div>
     </section>
 
-    <!-- TAB 2: FACULTY ENROLLMENT & QR BADGE GENERATOR (OFFLINE + ONLINE) -->
+    <!-- TAB 2: FACULTY ENROLLMENT, EDIT/UPDATE, DELETE & QR BADGE GENERATOR -->
     <section id="panel-register" class="tab-panel hidden glass-card p-6 space-y-8">
-      <div>
-        <div class="border-b border-slate-200 pb-3 mb-5">
-          <h2 class="text-xl font-extrabold text-slate-900">Faculty Biometric Enrollment & Schedule Setup</h2>
-          <p class="text-xs text-slate-500">Enroll faculty even without internet—saved locally and queued for Google Sheets sync.</p>
+      <div id="enrollmentFormSection">
+        <div class="border-b border-slate-200 pb-3 mb-5 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 id="formModeTitle" class="text-xl font-extrabold text-slate-900">Faculty Biometric Enrollment & Schedule Setup</h2>
+            <p id="formModeSubtitle" class="text-xs text-slate-500">Enroll new faculty or select an existing member below to edit their profile, photo, or schedule.</p>
+          </div>
+          <button type="button" id="btnCancelEdit" onclick="cancelEditFaculty()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-extrabold transition">
+            ✖ Cancel Edit (Switch to New Enrollment)
+          </button>
         </div>
 
         <div class="grid lg:grid-cols-12 gap-6">
-          <form id="registerForm" onsubmit="handleRegisterTeacher(event)" class="lg:col-span-7 space-y-4">
+          <form id="registerForm" onsubmit="handleSaveTeacher(event)" class="lg:col-span-7 space-y-4">
+            <input type="hidden" id="editingTeacherId" value="" />
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Last Name *</label>
@@ -282,6 +299,38 @@
         </div>
       </div>
 
+      <!-- NEW: ENROLLED FACULTY DIRECTORY (SEARCH, EDIT/UPDATE & DELETE) -->
+      <div class="pt-6 border-t border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">📋 Enrolled Faculty Directory (Edit / Update / Delete)</h3>
+            <p class="text-xs text-slate-500">Manage registered CPGHS faculty records locally and sync changes to Google Sheets.</p>
+          </div>
+          <input type="text" id="facultySearchInput" oninput="renderEnrolledFacultyTable()" placeholder="🔍 Search name, ID, or department..."
+            class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm min-w-[240px] bg-white focus:ring-2 focus:ring-blue-800 focus:outline-none" />
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-blue-950 text-white uppercase text-[11px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3.5">Faculty</th>
+                <th class="py-3 px-3.5">ID</th>
+                <th class="py-3 px-3.5">Position & Dept</th>
+                <th class="py-3 px-3.5">Official Schedule</th>
+                <th class="py-3 px-3.5 text-center">Status</th>
+                <th class="py-3 px-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="enrolledFacultyTbody" class="divide-y divide-slate-200">
+              <tr>
+                <td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No enrolled faculty members yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Downloadable School QR ID Badge Card -->
       <div class="pt-6 border-t border-slate-200">
         <h3 class="text-lg font-extrabold text-slate-900 mb-3">🪪 CPGHS Faculty QR ID Pass Generator</h3>
@@ -312,7 +361,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: CSC FORM NO. 48 (DTR) PREVIEW, EXPORT & PRINT (WORKS 100% OFFLINE & ONLINE) -->
+    <!-- TAB 3: CSC FORM NO. 48 (DTR) PREVIEW, EXPORT & PRINT -->
     <section id="panel-dtr" class="tab-panel hidden glass-card p-6">
       <div class="flex flex-wrap gap-3 items-end mb-6 pb-4 border-b border-slate-200">
         <div>
@@ -346,14 +395,14 @@
     // =========================================================================
     // CONFIGURATION
     // =========================================================================
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVWQy1yweRnXVH4pyO0XAeFcwMSaj9tuf3r9Ir59LphEp4VA1J2_Kz9wQVVmbvsxIBkQ/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyuqkogtd0FUDNshC4O2H-JaiNbBA0HHb6LYAHUY4c6QUK_OlXBYSOe7g5vR9Dnqh0/exec";
     // Default Admin Password: "admin1234"
     const ADMIN_SHA256_HASH = "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270";
     const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
 
     // IndexedDB Offline Storage Constants
     const DB_NAME = "CPGHS_TorchID_OfflineDB";
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     let db = null;
 
     let registeredTeachers = [];
@@ -364,7 +413,6 @@
     let isAdminUnlocked = false;
     let pendingAdminTab = null;
 
-    // Register Offline Service Worker
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(err => console.log("SW error:", err));
     }
@@ -384,6 +432,9 @@
             const logStore = database.createObjectStore("logs", { keyPath: "logId" });
             logStore.createIndex("teacherMonth", ["teacherId", "monthYear"], { unique: false });
           }
+          if (!database.objectStoreNames.contains("deletedTeachers")) {
+            database.createObjectStore("deletedTeachers", { keyPath: "teacherId" });
+          }
         };
         req.onsuccess = (e) => {
           db = e.target.result;
@@ -397,6 +448,15 @@
       return new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, "readwrite");
         tx.objectStore(storeName).put(item);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(key);
         tx.oncomplete = () => resolve(true);
         tx.onerror = (e) => reject(e.target.error);
       });
@@ -427,22 +487,23 @@
 
     window.addEventListener("online", async () => {
       updateNetworkBadge();
-      setStatus("🌐 Internet restored! Auto-syncing offline records to Google Sheets...", "bg-blue-50 border-blue-800 text-blue-950");
+      setStatus("🌐 Internet restored! Auto-syncing offline changes to Google Sheets...", "bg-blue-50 border-blue-800 text-blue-950");
       await syncOfflineDataNow();
       await fetchTeachersFromBackend();
     });
 
     window.addEventListener("offline", () => {
       updateNetworkBadge();
-      setStatus("📴 Offline Mode Active — All QR/Face scans and DTR records continue locally.", "bg-amber-50 border-amber-500 text-amber-900");
+      setStatus("📴 Offline Mode Active — All QR/Face scans, edits, and DTR records continue locally.", "bg-amber-50 border-amber-500 text-amber-900");
     });
 
     async function refreshPendingSyncCounter() {
       const allTeachers = await dbGetAll("teachers");
       const allLogs = await dbGetAll("logs");
+      const allDeletes = await dbGetAll("deletedTeachers");
       const pendingTeachers = allTeachers.filter(t => t.synced === false);
       const pendingLogs = allLogs.filter(l => l.synced === false);
-      const totalPending = pendingTeachers.length + pendingLogs.length;
+      const totalPending = pendingTeachers.length + pendingLogs.length + allDeletes.length;
 
       const btn = document.getElementById("syncQueueBtn");
       document.getElementById("pendingSyncCount").textContent = totalPending;
@@ -455,7 +516,7 @@
 
     async function syncOfflineDataNow() {
       if (!navigator.onLine) {
-        alert("Device is currently offline. Records remain safely stored in your local vault and will sync automatically once internet returns.");
+        alert("Device is currently offline. Changes remain safely stored in your local vault and will sync automatically once internet returns.");
         return;
       }
       if (APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
@@ -465,32 +526,44 @@
 
       const allTeachers = await dbGetAll("teachers");
       const allLogs = await dbGetAll("logs");
+      const pendingDeletes = await dbGetAll("deletedTeachers");
       const pendingTeachers = allTeachers.filter(t => t.synced === false);
       const pendingLogs = allLogs.filter(l => l.synced === false);
 
-      if (pendingTeachers.length === 0 && pendingLogs.length === 0) return;
+      if (pendingTeachers.length === 0 && pendingLogs.length === 0 && pendingDeletes.length === 0) return;
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "syncOfflineBatch",
             teachers: pendingTeachers,
-            logs: pendingLogs
+            logs: pendingLogs,
+            deletedTeacherIds: pendingDeletes
           })
         });
-        const result = await res.json();
+        const rawText = await res.text();
+        const result = JSON.parse(rawText);
         if (result.status === "success") {
           for (const t of pendingTeachers) {
             t.synced = true;
+            t.isUpdate = false;
             await dbPut("teachers", t);
           }
           for (const l of pendingLogs) {
             l.synced = true;
             await dbPut("logs", l);
           }
+          for (const d of pendingDeletes) {
+            await dbDelete("deletedTeachers", d.teacherId);
+          }
+          await loadTeachersFromLocalDB();
+          await loadRecentLogsFromLocalDB();
           await refreshPendingSyncCounter();
           setStatus(`☁️ ${result.message}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
+        } else {
+          console.warn("Sync error:", result);
         }
       } catch (err) {
         console.warn("Background sync deferred:", err);
@@ -572,10 +645,93 @@
       }
     });
 
+    // =========================================================================
+    // PHILIPPINE STANDARD TIME (ASIA/MANILA) 12-HOUR HELPER
+    // =========================================================================
+    function getPhilippineTimeParts(dateObj = new Date()) {
+      const tz = "Asia/Manila";
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      }).formatToParts(dateObj);
+
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+
+      const parts24 = new Intl.DateTimeFormat("en-GB", {
+        timeZone: tz,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(dateObj);
+      const map24 = {};
+      parts24.forEach(p => { map24[p.type] = p.value; });
+
+      const dayPeriod = (map.dayPeriod || "AM").toUpperCase(); // "AM" or "PM"
+      const dateStr = `${map.year}-${map.month}-${map.day}`;
+      const monthYear = `${map.year}-${map.month}`;
+      const dayNum = parseInt(map.day, 10);
+      const timeStr = `${map.hour}:${map.minute} ${dayPeriod}`; // 12-hour AM/PM
+      const timeWithSecStr = `${map.hour}:${map.minute}:${map.second} ${dayPeriod} PST`;
+      const hour24 = map24.hour === "24" ? "00" : map24.hour;
+      const time24 = `${hour24}:${map24.minute}`;
+
+      const dateDisplay = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      }).format(dateObj);
+
+      return {
+        dateStr,
+        monthYear,
+        dayNum,
+        dayPeriod, // "AM" -> Time-In only | "PM" -> Time-Out only
+        timeStr,
+        timeWithSecStr,
+        time24,
+        dateDisplay
+      };
+    }
+
     function updateClock() {
-      const now = new Date();
-      document.getElementById("clockDisplay").textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      document.getElementById("dateDisplay").textContent = now.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const pst = getPhilippineTimeParts(new Date());
+      document.getElementById("clockDisplay").textContent = pst.timeWithSecStr;
+      document.getElementById("dateDisplay").textContent = pst.dateDisplay;
+
+      const pstBadge = document.getElementById("pstWindowBadge");
+      const amTag = document.getElementById("amWindowTag");
+      const pmTag = document.getElementById("pmWindowTag");
+      const tileAM = document.getElementById("tileArrivalAM");
+      const tilePM = document.getElementById("tileDeparturePM");
+
+      if (pstBadge && amTag && pmTag && tileAM && tilePM) {
+        if (pst.dayPeriod === "AM") {
+          pstBadge.textContent = "🇵🇭 PST A.M. • TIME-IN ACTIVE";
+          amTag.textContent = "● ACTIVE NOW";
+          amTag.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-700 text-white animate-pulse";
+          pmTag.textContent = "LOCKED (P.M. ONLY)";
+          pmTag.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-300 text-slate-600";
+          tileAM.classList.remove("opacity-50");
+          tilePM.classList.add("opacity-50");
+        } else {
+          pstBadge.textContent = "🇵🇭 PST P.M. • TIME-OUT ACTIVE";
+          pmTag.textContent = "● ACTIVE NOW";
+          pmTag.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-orange-600 text-white animate-pulse";
+          amTag.textContent = "LOCKED (A.M. ONLY)";
+          amTag.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-300 text-slate-600";
+          tilePM.classList.remove("opacity-50");
+          tileAM.classList.add("opacity-50");
+        }
+      }
     }
 
     function speakConfirmation(message) {
@@ -614,8 +770,10 @@
 
     async function loadTeachersFromLocalDB() {
       registeredTeachers = await dbGetAll("teachers");
+      registeredTeachers.sort((a, b) => (a.lastName || "").localeCompare(b.lastName || ""));
       document.getElementById("teacherCountBadge").textContent = `${registeredTeachers.length} Faculty Cached`;
       populateTeacherDropdowns();
+      renderEnrolledFacultyTable();
     }
 
     async function loadRecentLogsFromLocalDB() {
@@ -623,10 +781,13 @@
       allLogs.sort((a, b) => (b.recordedAtISO || "").localeCompare(a.recordedAtISO || ""));
       const recent = allLogs.slice(0, 12);
       const list = document.getElementById("recentLogsList");
-      if (recent.length === 0) return;
+      if (recent.length === 0) {
+        list.innerHTML = `<li class="text-slate-400 italic text-xs py-4 text-center bg-slate-50 rounded-xl border border-dashed">No attendance scans recorded yet.</li>`;
+        return;
+      }
       list.innerHTML = "";
       recent.forEach(item => {
-        const label = item.scanType === "AM_ARRIVAL" ? "Morning Arrival" : "Afternoon Departure";
+        const label = item.scanType === "AM_ARRIVAL" ? "Time-In (A.M.)" : "Time-Out (P.M.)";
         const syncTag = item.synced ? "☁️" : "💾";
         const li = document.createElement("li");
         li.className = "p-3 bg-white border border-slate-200 rounded-xl flex justify-between items-center shadow-sm";
@@ -641,8 +802,19 @@
         const res = await fetch(`${APPS_SCRIPT_URL}?action=getTeachers`);
         const data = await res.json();
         if (data.status === "success" && Array.isArray(data.teachers)) {
+          const pendingDeletes = await dbGetAll("deletedTeachers");
+          const deletedSet = new Set(pendingDeletes.map(d => d.teacherId));
+          const localTeachers = await dbGetAll("teachers");
+          const localMap = new Map(localTeachers.map(t => [t.teacherId, t]));
+
           for (const t of data.teachers) {
+            if (deletedSet.has(t.teacherId)) continue;
+            const existingLocal = localMap.get(t.teacherId);
+            if (existingLocal && existingLocal.synced === false) continue; // Keep unsynced local edits
             t.synced = true;
+            if (existingLocal && existingLocal.photoBase64) {
+              t.photoBase64 = existingLocal.photoBase64;
+            }
             await dbPut("teachers", t);
           }
           await loadTeachersFromLocalDB();
@@ -655,6 +827,9 @@
     function populateTeacherDropdowns() {
       const dtrSelect = document.getElementById("dtrTeacherSelect");
       const qrSelect = document.getElementById("qrTeacherSelect");
+      const currentDTR = dtrSelect.value;
+      const currentQR = qrSelect.value;
+
       dtrSelect.innerHTML = `<option value="">-- Choose Faculty --</option>`;
       qrSelect.innerHTML = `<option value="">-- Select Registered Faculty --</option>`;
 
@@ -663,10 +838,13 @@
         dtrSelect.innerHTML += opt;
         qrSelect.innerHTML += opt;
       });
+
+      if (currentDTR) dtrSelect.value = currentDTR;
+      if (currentQR) qrSelect.value = currentQR;
     }
 
     // =========================================================================
-    // 5. DUAL-FACTOR QR + FACE SCAN LOOP (WORKS 100% OFFLINE)
+    // 5. DUAL-FACTOR QR + FACE SCAN LOOP
     // =========================================================================
     function startCombinedQRAndFaceLoop() {
       const video = document.getElementById("kioskVideo");
@@ -713,11 +891,17 @@
 
             if (distance < 0.52) {
               verifiedTeacher = qrTargetTeacher;
+              const pstNow = getPhilippineTimeParts(new Date());
+              const autoScanType = pstNow.dayPeriod === "AM" ? "AM_ARRIVAL" : "PM_DEPARTURE";
+              const autoLabel = pstNow.dayPeriod === "AM" ? "TIME-IN (A.M.)" : "TIME-OUT (P.M.)";
+
               document.getElementById("step2Badge").className = "p-2.5 rounded-xl bg-emerald-600 text-white border border-emerald-700 shadow-sm";
-              document.getElementById("detectedTeacherLabel").textContent = `✅ IDENTITY CONFIRMED: ${verifiedTeacher.fullName}`;
-              document.getElementById("detectedDeptLabel").textContent = `${verifiedTeacher.position} • Tap ARRIVAL A.M. or DEPARTURE P.M.`;
+              document.getElementById("detectedTeacherLabel").textContent = `✅ VERIFIED: ${verifiedTeacher.fullName}`;
+              document.getElementById("detectedDeptLabel").textContent = `⚡ Auto-logging ${autoLabel} at ${pstNow.timeStr} PST...`;
               new faceapi.draw.DrawBox(resized.detection.box, { label: `VERIFIED: ${verifiedTeacher.fullName}`, boxColor: "#10b981" }).draw(overlayCanvas);
-              speakConfirmation(`Face verified. Welcome ${verifiedTeacher.firstName}. Please tap Arrival or Departure.`);
+
+              // Both QR Code AND Face Scan matched -> Auto-trigger Time-In (AM) or Time-Out (PM)
+              await submitAttendance(autoScanType, true);
             } else {
               new faceapi.draw.DrawBox(resized.detection.box, { label: "Face Mismatch!", boxColor: "#ef4444" }).draw(overlayCanvas);
               document.getElementById("detectedDeptLabel").textContent = "⚠️ Face does not match the scanned CPGHS QR badge!";
@@ -737,25 +921,48 @@
     }
 
     // =========================================================================
-    // 6. ATTENDANCE LOGGING (SAVES TO LOCAL DB IMMEDIATELY + SYNCS WHEN ONLINE)
+    // 6. ATTENDANCE LOGGING
     // =========================================================================
-    async function submitAttendance(scanType) {
-      if (!verifiedTeacher) {
+    let isSubmittingAttendance = false;
+
+    async function submitAttendance(scanType, isAutoTriggered = false) {
+      if (isSubmittingAttendance) return;
+
+      // Require BOTH QR badge verification AND live Face verification
+      if (!qrTargetTeacher || !verifiedTeacher || qrTargetTeacher.teacherId !== verifiedTeacher.teacherId) {
         speakConfirmation("Please scan your QR badge and verify your face first.");
-        alert("Two-factor check incomplete! Scan your QR Badge first, then verify your face.");
+        if (!isAutoTriggered) {
+          alert("Dual-factor verification incomplete! Both QR Badge scan and Face scan must match.");
+        }
         return;
       }
 
-      const teacher = verifiedTeacher;
-      const actionLabel = scanType === "AM_ARRIVAL" ? "Morning Arrival" : "Afternoon Departure";
       const now = new Date();
-      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      const monthYear = dateStr.slice(0, 7);
-      const dayNum = now.getDate();
-      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const time24 = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const pst = getPhilippineTimeParts(now);
 
-      // Check local duplicate for same teacher, date, and scanType
+      // Enforce strict Philippine Standard Time AM / PM rules:
+      // Time-In is ONLY allowed in AM; Time-Out is ONLY allowed in PM
+      if (scanType === "AM_ARRIVAL" && pst.dayPeriod !== "AM") {
+        speakConfirmation("Time-In is only allowed during A.M. hours.");
+        setStatus(`⛔ Time-In (A.M.) is only allowed from 12:00 AM to 11:59 AM PST. Current PST: ${pst.timeStr}.`, "bg-rose-50 border-rose-600 text-rose-900");
+        return;
+      }
+      if (scanType === "PM_DEPARTURE" && pst.dayPeriod !== "PM") {
+        speakConfirmation("Time-Out is only allowed during P.M. hours.");
+        setStatus(`⛔ Time-Out (P.M.) is only allowed from 12:00 PM to 11:59 PM PST. Current PST: ${pst.timeStr}.`, "bg-rose-50 border-rose-600 text-rose-900");
+        return;
+      }
+
+      isSubmittingAttendance = true;
+      try {
+        const teacher = verifiedTeacher;
+        const actionLabel = scanType === "AM_ARRIVAL" ? "Morning Time-In (A.M.)" : "Afternoon Time-Out (P.M.)";
+        const dateStr = pst.dateStr;
+        const monthYear = pst.monthYear;
+        const dayNum = pst.dayNum;
+        const timeStr = pst.timeStr;
+        const time24 = pst.time24;
+
       const existingLogs = await dbGetAll("logs");
       const dup = existingLogs.find(l => l.teacherId === teacher.teacherId && l.dateStr === dateStr && l.scanType === scanType);
       if (dup) {
@@ -780,7 +987,6 @@
         synced: false
       };
 
-      // 1. Always save locally first (0ms offline-first guarantee)
       await dbPut("logs", logRecord);
       await loadRecentLogsFromLocalDB();
       await refreshPendingSyncCounter();
@@ -789,14 +995,16 @@
       setStatus(`✅ ${actionLabel} saved locally at ${timeStr}${navigator.onLine ? " — syncing to Google Sheets..." : " (Offline Vault)"}`, "bg-emerald-50 border-emerald-600 text-emerald-900");
       resetKioskScan();
 
-      // 2. If online, immediately push to Google Sheets
-      if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
-        await syncOfflineDataNow();
+        if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+          await syncOfflineDataNow();
+        }
+      } finally {
+        setTimeout(() => { isSubmittingAttendance = false; }, 1200);
       }
     }
 
     // =========================================================================
-    // 7. FACULTY ENROLLMENT (WORKS OFFLINE & ONLINE)
+    // 7. FACULTY ENROLLMENT, EDIT/UPDATE & DELETE (OFFLINE + ONLINE)
     // =========================================================================
     function copyMondayScheduleToAll() {
       const monAM = document.getElementById("sched_Monday_am").value;
@@ -853,10 +1061,76 @@
       statusEl.className = "text-xs text-emerald-700 font-bold mt-2 text-center";
     }
 
-    async function handleRegisterTeacher(e) {
+    function startEditFaculty(teacherId) {
+      const teacher = registeredTeachers.find(t => t.teacherId === teacherId);
+      if (!teacher) return;
+
+      document.getElementById("editingTeacherId").value = teacher.teacherId;
+      document.getElementById("regLast").value = teacher.lastName || "";
+      document.getElementById("regFirst").value = teacher.firstName || "";
+      document.getElementById("regMiddle").value = teacher.middleName || "";
+      document.getElementById("regPosition").value = teacher.position || "";
+      document.getElementById("regDept").value = teacher.department || "";
+
+      const sched = teacher.officialSchedule || {};
+      ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach(day => {
+        document.getElementById(`sched_${day}_am`).value = (sched[day] && sched[day].am) ? sched[day].am : "08:00";
+        document.getElementById(`sched_${day}_pm`).value = (sched[day] && sched[day].pm) ? sched[day].pm : "17:00";
+      });
+
+      // Keep existing biometric descriptor unless user captures a new photo
+      capturedPhotoBase64 = null;
+      capturedDescriptor = teacher.faceDescriptor || null;
+
+      const preview = document.getElementById("capturedPreview");
+      const existingPhoto = teacher.photoBase64 || teacher.photoUrl;
+      if (existingPhoto && !String(existingPhoto).startsWith("DRIVE_UPLOAD_SKIPPED")) {
+        preview.src = existingPhoto;
+        preview.classList.remove("hidden");
+      } else {
+        preview.classList.add("hidden");
+      }
+
+      const statusEl = document.getElementById("faceCaptureStatus");
+      statusEl.textContent = "✅ Existing biometric data loaded. Capture a new photo only if you want to update their face.";
+      statusEl.className = "text-xs text-blue-800 font-bold mt-2 text-center";
+
+      document.getElementById("formModeTitle").textContent = `✏️ Editing Faculty: ${teacher.fullName} (${teacher.teacherId})`;
+      document.getElementById("formModeSubtitle").textContent = "Modify any details or schedule below, then click Save Updated Faculty Record.";
+      document.getElementById("btnSaveTeacher").textContent = "💾 Save Updated Faculty Record";
+      document.getElementById("btnCancelEdit").classList.remove("hidden");
+
+      document.getElementById("enrollmentFormSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelEditFaculty() {
+      document.getElementById("editingTeacherId").value = "";
+      document.getElementById("registerForm").reset();
+      document.getElementById("capturedPreview").classList.add("hidden");
+      capturedPhotoBase64 = null;
+      capturedDescriptor = null;
+
+      document.getElementById("faceCaptureStatus").textContent = "Capture or upload a clear front-facing photo to extract facial biometrics.";
+      document.getElementById("faceCaptureStatus").className = "text-xs text-slate-500 mt-2 text-center";
+
+      document.getElementById("formModeTitle").textContent = "Faculty Biometric Enrollment & Schedule Setup";
+      document.getElementById("formModeSubtitle").textContent = "Enroll new faculty or select an existing member below to edit their profile, photo, or schedule.";
+      document.getElementById("btnSaveTeacher").textContent = "💾 Enroll Faculty & Generate QR Badge";
+      document.getElementById("btnCancelEdit").classList.add("hidden");
+    }
+
+    async function handleSaveTeacher(e) {
       e.preventDefault();
-      if (!isAdminUnlocked || !capturedPhotoBase64 || !capturedDescriptor) {
-        alert("Ensure Admin mode is unlocked and a valid face photo is captured.");
+      if (!isAdminUnlocked) {
+        alert("Admin mode must be unlocked.");
+        return;
+      }
+
+      const editingId = document.getElementById("editingTeacherId").value.trim();
+      const isEditing = Boolean(editingId);
+
+      if (!isEditing && (!capturedPhotoBase64 || !capturedDescriptor)) {
+        alert("Please capture or upload a valid face photo first.");
         return;
       }
 
@@ -875,7 +1149,8 @@
       const lastName = document.getElementById("regLast").value.trim().toUpperCase();
       const firstName = document.getElementById("regFirst").value.trim().toUpperCase();
       const middleName = document.getElementById("regMiddle").value.trim().toUpperCase();
-      const teacherId = "CPGHS-" + new Date().getTime().toString().slice(-6);
+      const existingTeacher = isEditing ? registeredTeachers.find(t => t.teacherId === editingId) : null;
+      const teacherId = isEditing ? editingId : ("CPGHS-" + new Date().getTime().toString().slice(-6));
 
       const teacherRecord = {
         teacherId: teacherId,
@@ -887,9 +1162,10 @@
         department: document.getElementById("regDept").value.trim(),
         officialSchedule: officialSchedule,
         officialScheduleSummary: summary,
-        photoBase64: capturedPhotoBase64,
-        photoUrl: capturedPhotoBase64,
-        faceDescriptor: capturedDescriptor,
+        photoBase64: capturedPhotoBase64 || (existingTeacher ? existingTeacher.photoBase64 : ""),
+        photoUrl: capturedPhotoBase64 || (existingTeacher ? existingTeacher.photoUrl : ""),
+        faceDescriptor: capturedDescriptor || (existingTeacher ? existingTeacher.faceDescriptor : []),
+        isUpdate: isEditing,
         synced: false
       };
 
@@ -897,20 +1173,146 @@
       await loadTeachersFromLocalDB();
       await refreshPendingSyncCounter();
 
-      speakConfirmation(`Faculty member ${firstName} registered. QR badge ready.`);
-      alert(`${teacherRecord.fullName} enrolled successfully!${navigator.onLine ? "" : " (Saved in Offline Vault)"}`);
+      const msg = isEditing
+        ? `${teacherRecord.fullName} updated successfully!`
+        : `${teacherRecord.fullName} enrolled successfully!`;
 
-      document.getElementById("registerForm").reset();
-      document.getElementById("capturedPreview").classList.add("hidden");
-      capturedPhotoBase64 = null;
-      capturedDescriptor = null;
+      speakConfirmation(isEditing ? `Faculty record updated for ${firstName}.` : `Faculty member ${firstName} registered. QR badge ready.`);
+      alert(`${msg}${navigator.onLine ? "" : " (Saved in Offline Vault)"}`);
 
+      cancelEditFaculty();
       document.getElementById("qrTeacherSelect").value = teacherId;
       renderTeacherQRCard();
 
-      if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
-        await syncOfflineDataNow();
+        if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+          await syncOfflineDataNow();
+        }
+      } finally {
+        setTimeout(() => { isSubmittingAttendance = false; }, 1200);
       }
+    }
+
+    async function confirmDeleteFaculty(teacherId) {
+      if (!isAdminUnlocked) return;
+      const teacher = registeredTeachers.find(t => t.teacherId === teacherId);
+      if (!teacher) return;
+
+      const confirmed = confirm(
+        `Delete enrolled faculty member:
+
+` +
+        `${teacher.fullName} (${teacher.teacherId})
+` +
+        `${teacher.position} - ${teacher.department}
+
+` +
+        `This removes them from the scanner and queues deletion in Google Sheets. Continue?`
+      );
+      if (!confirmed) return;
+
+      const alsoDeleteLogs = confirm(
+        `Do you also want to delete ${teacher.fullName}'s attendance logs?
+
+` +
+        `• Click OK to delete BOTH the profile and attendance logs.
+` +
+        `• Click Cancel to delete ONLY the faculty profile (keep historical DTR logs).`
+      );
+
+      // 1. Remove from local IndexedDB
+      await dbDelete("teachers", teacherId);
+
+      if (alsoDeleteLogs) {
+        const allLogs = await dbGetAll("logs");
+        for (const log of allLogs) {
+          if (log.teacherId === teacherId) {
+            await dbDelete("logs", log.logId);
+          }
+        }
+        await loadRecentLogsFromLocalDB();
+      }
+
+      // 2. Queue deletion for Google Sheets sync
+      await dbPut("deletedTeachers", {
+        teacherId: teacherId,
+        deleteLogs: alsoDeleteLogs,
+        deletedAtISO: new Date().toISOString()
+      });
+
+      if (document.getElementById("editingTeacherId").value === teacherId) {
+        cancelEditFaculty();
+      }
+      if (document.getElementById("qrTeacherSelect").value === teacherId) {
+        document.getElementById("qrBadgeCard").classList.add("hidden");
+      }
+
+      await loadTeachersFromLocalDB();
+      await refreshPendingSyncCounter();
+
+      speakConfirmation(`Faculty record deleted.`);
+      setStatus(`🗑️ Removed ${teacher.fullName}${navigator.onLine ? " — syncing deletion to Google Sheets..." : " (Queued in Offline Vault)"}`, "bg-amber-50 border-amber-500 text-amber-900");
+
+        if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+          await syncOfflineDataNow();
+        }
+      } finally {
+        setTimeout(() => { isSubmittingAttendance = false; }, 1200);
+      }
+    }
+
+    function renderEnrolledFacultyTable() {
+      const tbody = document.getElementById("enrolledFacultyTbody");
+      const query = (document.getElementById("facultySearchInput").value || "").trim().toLowerCase();
+
+      const filtered = registeredTeachers.filter(t => {
+        if (!query) return true;
+        return (
+          (t.fullName || "").toLowerCase().includes(query) ||
+          (t.teacherId || "").toLowerCase().includes(query) ||
+          (t.department || "").toLowerCase().includes(query) ||
+          (t.position || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 italic text-xs">No matching enrolled faculty members found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const photoSrc = t.photoBase64 || (t.photoUrl && !String(t.photoUrl).startsWith("DRIVE_UPLOAD_SKIPPED") ? t.photoUrl : "cpghs-logo.png");
+        const syncBadge = t.synced
+          ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">☁️ Synced</span>`
+          : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">💾 Local</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3.5">
+              <div class="flex items-center gap-2.5">
+                <img src="${photoSrc}" onerror="this.src='cpghs-logo.png'" class="w-9 h-9 rounded-full object-cover border border-slate-300 bg-slate-100" />
+                <span class="font-extrabold text-slate-900">${t.fullName}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3.5 font-mono text-xs text-blue-950 font-bold">${t.teacherId}</td>
+            <td class="py-2.5 px-3.5 text-xs">
+              <div class="font-bold text-slate-800">${t.position || "-"}</div>
+              <div class="text-slate-500">${t.department || "-"}</div>
+            </td>
+            <td class="py-2.5 px-3.5 text-[11px] text-slate-600 max-w-xs">${t.officialScheduleSummary || "08:00 - 17:00"}</td>
+            <td class="py-2.5 px-3.5 text-center">${syncBadge}</td>
+            <td class="py-2.5 px-3.5 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="startEditFaculty('${t.teacherId}')"
+                class="bg-blue-950 hover:bg-blue-800 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
+                ✏️ Edit
+              </button>
+              <button type="button" onclick="confirmDeleteFaculty('${t.teacherId}')"
+                class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
+                🗑️ Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderTeacherQRCard() {
@@ -920,6 +1322,8 @@
       if (!teacherId) { card.classList.add("hidden"); return; }
 
       const teacher = registeredTeachers.find(t => t.teacherId === teacherId);
+      if (!teacher) { card.classList.add("hidden"); return; }
+
       container.innerHTML = "";
       new QRCode(container, { text: teacher.teacherId, width: 170, height: 170, colorDark: "#0a1445", colorLight: "#ffffff" });
       document.getElementById("qrCardName").textContent = teacher.fullName;
@@ -939,7 +1343,7 @@
     }
 
     // =========================================================================
-    // 8. CSC FORM NO. 48 DTR GENERATOR (100% OFFLINE + ONLINE MERGED)
+    // 8. CSC FORM NO. 48 DTR GENERATOR
     // =========================================================================
     function timeToMinutes(hhmm) {
       const parts = hhmm.split(":");
@@ -959,7 +1363,6 @@
         days[d] = { amArrival: "", pmDeparture: "", am24: "", pm24: "", undertimeHours: 0, undertimeMinutes: 0 };
       }
 
-      // 1. Load from Local IndexedDB (works 100% offline)
       const localLogs = await dbGetAll("logs");
       localLogs.forEach(l => {
         if (l.teacherId === teacherId && l.monthYear === monthYear && days[l.dayNum]) {
@@ -973,7 +1376,6 @@
         }
       });
 
-      // 2. If online, also merge any cloud-only logs from Google Sheets
       if (navigator.onLine && !APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
         try {
           const res = await fetch(`${APPS_SCRIPT_URL}?action=getDTR&teacherId=${teacherId}&monthYear=${monthYear}`);
@@ -995,7 +1397,6 @@
         }
       }
 
-      // 3. Compute Monday–Friday undertime locally
       const [yr, mo] = monthYear.split("-");
       const yearNum = parseInt(yr, 10);
       const monthIdx = parseInt(mo, 10) - 1;
@@ -1062,7 +1463,7 @@
             <td>${day.undertimeMinutes || ""}</td>
           </tr>`;
       }
-      const photoSrc = data.teacher.photoBase64 || data.teacher.photoUrl || "";
+      const photoSrc = data.teacher.photoBase64 || (data.teacher.photoUrl && !String(data.teacher.photoUrl).startsWith("DRIVE_UPLOAD_SKIPPED") ? data.teacher.photoUrl : "");
       return `
         <div class="border border-black p-4 text-black bg-white">
           <div class="flex items-center justify-between mb-2">
@@ -1116,7 +1517,10 @@
       if ((tabName === "register" || tabName === "dtr") && !isAdminUnlocked) { requestAdminAccess(tabName); return; }
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById(`panel-${tabName}`).classList.remove("hidden");
-      if (tabName === "register") startCamera("regVideo");
+      if (tabName === "register") {
+        startCamera("regVideo");
+        renderEnrolledFacultyTable();
+      }
     }
 
     function setStatus(msg, classes) {

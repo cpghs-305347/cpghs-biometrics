@@ -1,8 +1,9 @@
-# CPGHS TORCH-ID v2: Offline-First Smart Faculty Biometric & DTR System
+# CPGHS TORCH-ID v4: Auto-Triggered Dual-Factor Time-In/Out (Philippine Standard Time)
 **Carlos P. Garcia High School — Quezon City (Est. 1972)**
 
-## How Offline Mode Works
-1. **Zero-Internet Biometric Kiosk:** Open the web app once while connected to the internet so the Service Worker (`sw.js`) caches the app shell, CSS, school logo, and facial recognition neural network models. Afterward, the site opens and scans faces + QR badges **100% offline**.
-2. **Local IndexedDB Vault:** Every faculty registration, Monday–Friday schedule, and `ARRIVAL A.M.` / `DEPARTURE P.M.` scan is saved immediately to the device's built-in `IndexedDB` database.
-3. **Offline CSC Form No. 48 DTR:** The **CSC Form 48 DTR** tab computes daily undertime and generates the dual side-by-side printable DTR directly from local device storage—even when completely offline. You can also click **Export Offline Backup** to save a `.json` backup file anytime.
-4. **Automatic Cloud Sync:** The moment internet connectivity returns (or when you tap **Sync Offline Item(s)**), all offline registrations and attendance timestamps automatically upload to your Google Sheet and populate your `DTR_Master_Template` tabs.
+## New in v4
+1. **Automatic Time-In & Time-Out Trigger:** Once **both** the Faculty QR Badge and live Face Scan match (`distance < 0.52`), the system automatically logs attendance without requiring a manual button tap.
+2. **Philippine Standard Time (`Asia/Manila`) 12-Hour Format:** All clocks, timestamps, and DTR entries strictly use 12-hour `hh:mm AM/PM` in Philippine Standard Time.
+3. **Strict A.M. Time-In / P.M. Time-Out Window:**
+   - **12:00 AM – 11:59 AM PST:** Only **Time-In (`AM_ARRIVAL`)** is triggered/allowed.
+   - **12:00 PM – 11:59 PM PST:** Only **Time-Out (`PM_DEPARTURE`)** is triggered/allowed.
