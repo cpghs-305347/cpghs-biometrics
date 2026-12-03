@@ -1,0 +1,120 @@
+/* ============================================================================
+   CPGHS TORCH-ID BIOMETRIC DTR SYSTEM - MODERN CSS3 DESIGN SYSTEM
+   ============================================================================ */
+:root {
+  --cpghs-navy: #0a1445;
+  --cpghs-royal: #16287a;
+  --cpghs-flame: #f97316;
+  --cpghs-gold: #facc15;
+  --glass-bg: rgba(255, 255, 255, 0.94);
+}
+
+* { box-sizing: border-box; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top right, #e2e8f0 0%, #f8fafc 45%, #eef2ff 100%);
+  color: #0f172a;
+  min-height: 100vh;
+}
+
+.cpghs-header {
+  background: linear-gradient(135deg, var(--cpghs-navy) 0%, var(--cpghs-royal) 65%, #1e3a8a 100%);
+  border-bottom: 4px solid var(--cpghs-flame);
+  box-shadow: 0 10px 25px -5px rgba(10, 20, 69, 0.35);
+}
+
+.logo-glow {
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.35));
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.logo-glow:hover { transform: rotate(8deg) scale(1.05); }
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+}
+
+.video-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background: #050816;
+  border: 3px solid var(--cpghs-navy);
+  box-shadow: 0 14px 28px -8px rgba(10, 20, 69, 0.4);
+}
+
+.video-viewport video,
+.video-viewport canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.video-viewport canvas { position: absolute; inset: 0; }
+
+.scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--cpghs-gold), var(--cpghs-flame), var(--cpghs-gold), transparent);
+  box-shadow: 0 0 12px var(--cpghs-flame);
+  animation: sweepBeam 2.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes sweepBeam {
+  0%, 100% { top: 8%; opacity: 0.35; }
+  50% { top: 90%; opacity: 0.95; }
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: var(--cpghs-gold);
+  pointer-events: none;
+  z-index: 11;
+}
+.reticle-tl { top: 12px; left: 12px; border-top: 3px solid; border-left: 3px solid; border-top-left-radius: 8px; }
+.reticle-tr { top: 12px; right: 12px; border-top: 3px solid; border-right: 3px solid; border-top-right-radius: 8px; }
+.reticle-bl { bottom: 12px; left: 12px; border-bottom: 3px solid; border-left: 3px solid; border-bottom-left-radius: 8px; }
+.reticle-br { bottom: 12px; right: 12px; border-bottom: 3px solid; border-right: 3px solid; border-bottom-right-radius: 8px; }
+
+.dtr-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+.dtr-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -10px rgba(15, 23, 42, 0.2); }
+.dtr-tile:active { transform: scale(0.98); }
+
+.csc-table th,
+.csc-table td {
+  border: 1px solid #000;
+  padding: 2px 4px;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #dtrPrintArea, #dtrPrintArea * { visibility: visible; }
+  #dtrPrintArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #fff;
+  }
+}
